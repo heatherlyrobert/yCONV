@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0k"
-#define     P_VERTXT    "yconv_4sci ported, rebuilt, and unit-tested"
+#define     P_VERNUM    "1.0l"
+#define     P_VERTXT    "improved characteristic validations and unit-tested"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -111,7 +111,7 @@
 #define  P_COVERS      \
    "broadly, this library covers string-versions of human-consumable numbers¦"     \
    "that i use on screens, in files, and within databases.  its job is to¦"        \
-   "quick understanding and direct maintenance of numbers.
+   "quick understanding and direct maintenance of numbers."
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 #define  P_SUBDISC     \
@@ -129,7 +129,7 @@
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 #define  P_CURRENT     \
-   "i tried to use printf formats, atof, strtoull, etc for as long as i cound¦     \
+   "i tried to use printf formats, atof, strtoull, etc for as long as i cound¦"    \
    "but the results required a lot of manual coding and some functions were¦"      \
    "prickly at best.  i use these formats everywhere, they nned to be good."
 
@@ -166,7 +166,7 @@
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 #define  P_SCOPE       \
    "focused entirely on converting to-and-from various human-consumable¦"          \
-   "formats for use in nearly everyone of my programs so that numbers are¦         \
+   "formats for use in nearly everyone of my programs so that numbers are¦"        \
    "quick, intuitively formatted, and easy."
 
 
@@ -232,9 +232,14 @@ extern const tROMAN S_roman [LEN_DESC];
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yCONV_version           (void);
 /*········´ ´··········validation·´ ´·········································*/
-char        yconv_format_valid      (char a_fmt, char *r_range);
-char        yconv_count_valid       (char a_cnt);
+char        yconv_type_valid        (char a_type, char *r_wid, char *r_range);
+char        yconv_format_valid      (char a_fmt, char *r_range, char *r_type);
+char        yconv_count_valid       (char a_cnt, char *r_cnt);
 char        yconv_uom_valid         (char a_uom);
+char        yconv_filler_valid      (char a_fil);
+char        yconv_align_valid       (char a_ali);
+char        yconv_clear_valid       (char a_clr, char *r_zer, char *r_neg);
+char        yconv_sigs_valid        (char a_sig, char *r_sig);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -297,7 +302,7 @@ char        yconv_2num              (char a_src [LEN_HUND] , double *r_double);
 
 /*===[[ yCONV_4str.c ]]=======================================================*/
 /*········´ ´············4support·´ ´·········································*/
-char        yconv__4defense         (char a_type, char a_greek, ullong a_ullong, double a_double, char a_fmt, char a_max, char *r_source, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);
+char        yconv__4defense         (char a_type, char a_greek, ullong a_ullong, double a_double, char a_wid, char a_fmt, char *r_source, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);
 char        yconv__space_ints       (char a_every, char a_char, char b_out [LEN_HUND]);
 char        yconv__space_decs       (char a_every, char a_char, char b_out [LEN_HUND]);
 char        yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND]);
@@ -318,8 +323,10 @@ char        yconv_4comma            (ullong a_ullong, double a_double, char a_cn
 char        yconv_4sci              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
 char        yconv_4time             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
 /*········´ ´·············4driver·´ ´·········································*/
-char        yconv_4main             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_unit, char a_max, char r_out [LEN_HUND]);
-char*       yconv_4quick            (double a_double, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_neg, char a_max);
+char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
+char*       yconv_4quick            (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_neg);
+/*········´ ´···············4full·´ ´·········································*/
+char        yconv__4validate        (char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_sig, char r_out [LEN_HUND], char *r_cnt, char *r_zer, char *r_neg, char *r_sig);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -330,6 +337,12 @@ char        yconv_2leet             (char a_engl [LEN_HUND], char a_max, char r_
 char        yconv_4leet             (char a_leet [LEN_HUND], char a_max, char r_engl [LEN_HUND]);
 /*········´ ´·············general·´ ´·········································*/
 char        yconv_base2base         (char a_src  [LEN_HUND], char a_ofmt, char r_out [LEN_TITLE]);
+/*········´ ´················DONE·´ ´·········································*/
+
+
+
+/*===[[ yCONV_format.c ]]===========(·1)======================================*/
+char        yconv_pad               (char a_src [LEN_ANY], char a_wide, char a_ali, char a_fil, char r_out [LEN_ANY]);
 /*········´ ´················DONE·´ ´·········································*/
 
 

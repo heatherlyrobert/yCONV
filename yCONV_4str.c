@@ -49,8 +49,6 @@
  *   #    tech    éá11·1á··11   öá131á366     õáa59eába51   ÿák3VLáqsLtn   123,456,789·+      123,456,789.0·+   
  * 
  *
- * ystrl4comma         (ullong a_ullong, double a_double, char a_decs, char a_fmt, char a_unit, char a_max, char r_out [LEN_TITLE])
- *
  *                                                                      123456789-123456789-123456789
  *                                                            none      ·········18446744073709551615
  *                                                            dels      ···18,446,744,073,709,551,615
@@ -86,7 +84,7 @@
 static void      o___4SUPPORT________________o (void) {;}
 
 char
-yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_double, char a_fmt, char a_max, char *r_source, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE])
+yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_double, char a_wid, char a_fmt, char *r_source, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -110,25 +108,30 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
+   DEBUG_YCONV   yLOG_value   ("a_wid"     , a_wid);
+   --rce;  if (a_wid < 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(check max length)---------------*/
-   DEBUG_YCONV   yLOG_sint    (a_max);
+   DEBUG_YCONV   yLOG_sint    (a_wid);
    --rce; if (a_type == TYPE_BIN) {
-      if (a_max > LEN_HUND) {
-         DEBUG_YCONV   yLOG_snote   ("a_max binary too large");
-         ystrlcpy (r_out, "#p/too", a_max);
+      if (a_wid > LEN_HUND) {
+         DEBUG_YCONV   yLOG_snote   ("a_wid binary too large");
+         ystrlcpy (r_out, "#p/too", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
    } else if (a_type == TYPE_OCT) {
-      if (a_max > LEN_DESC) {
-         DEBUG_YCONV   yLOG_snote   ("a_max octal too large");
-         ystrlcpy (r_out, "#p/too", a_max);
+      if (a_wid > LEN_DESC) {
+         DEBUG_YCONV   yLOG_snote   ("a_wid octal too large");
+         ystrlcpy (r_out, "#p/too", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
-   } else if (a_max > LEN_TITLE) {
-      DEBUG_YCONV   yLOG_snote   ("a_max too large");
-      ystrlcpy (r_out, "#p/too", a_max);
+   } else if (a_wid > LEN_TITLE) {
+      DEBUG_YCONV   yLOG_snote   ("a_wid too large");
+      ystrlcpy (r_out, "#p/too", a_wid);
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
@@ -137,7 +140,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
    DEBUG_YCONV   yLOG_sdouble (a_double);
    --rce; if (a_ullong != 0 && a_double != 0) {
       DEBUG_YCONV   yLOG_snote   ("a_ullong and a_double can not both be used");
-      ystrlcpy (r_out, "#p/inp", a_max);
+      ystrlcpy (r_out, "#p/inp", a_wid);
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
@@ -145,9 +148,9 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
    DEBUG_YCONV   yLOG_schar   (x_source);
    /*---(check type)---------------------*/
    DEBUG_YCONV   yLOG_schar   (a_type);
-   --rce; if (a_type == NULL || a_type == '·' || strchr ("boixz·rt·fe", a_type) == NULL) {
+   --rce; if (a_type == NULL || a_type == '·' || strchr ("bouxz·rt·fe", a_type) == NULL) {
       DEBUG_YCONV   yLOG_snote   ("illegal type");
-      ystrlcpy (r_out, "#p/typ", a_max);
+      ystrlcpy (r_out, "#p/typ", a_wid);
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
@@ -156,21 +159,21 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
       /*---(minimum)---------------------*/
       if (strchr ("boixz·rt", a_type) != NULL && a_double < 0) {
          DEBUG_YCONV   yLOG_snote   ("a_double can not be negative");
-         ystrlcpy (r_out, "#p/neg", a_max);
+         ystrlcpy (r_out, "#p/neg", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
       /*---(range)-----------------------*/
       if (a_type != 'e' && (a_double > MAX_DOUBLE || a_double < -MAX_DOUBLE)) {
          DEBUG_YCONV   yLOG_snote   ("general overflow");
-         ystrlcpy (r_out, "#p/ovr", a_max);
+         ystrlcpy (r_out, "#p/ovr", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
       /*---(roman)-----------------------*/
       if (a_type == TYPE_ROMAN && a_double > MAX_ROMAN) {
          DEBUG_YCONV   yLOG_snote   ("roman overflow");
-         ystrlcpy (r_out, "#p/ovr", a_max);
+         ystrlcpy (r_out, "#p/ovr", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
@@ -179,7 +182,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
    else {
       if (a_type == TYPE_ROMAN && a_ullong > MAX_ROMAN) {
          DEBUG_YCONV   yLOG_snote   ("roman overflow");
-         ystrlcpy (r_out, "#p/ovr", a_max);
+         ystrlcpy (r_out, "#p/ovr", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
@@ -188,7 +191,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
    DEBUG_YCONV   yLOG_schar   (a_fmt);
    --rce;  if (a_fmt == NULL || a_fmt == '·' || a_fmt == ' ') {
       DEBUG_YCONV   yLOG_snote   ("illegal format");
-      ystrlcpy (r_out, "#p/fmt", a_max);
+      ystrlcpy (r_out, "#p/fmt", a_wid);
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
@@ -196,7 +199,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
       DEBUG_YCONV   yLOG_snote   ("roman");
       if (a_fmt  == NULL || strchr ("rR"       , a_fmt ) == NULL) {
          DEBUG_YCONV   yLOG_snote   ("illegal format");
-         ystrlcpy (r_out, "#p/fmt", a_max);
+         ystrlcpy (r_out, "#p/fmt", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
@@ -205,7 +208,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
       DEBUG_YCONV   yLOG_snote   ("time");
       if (a_fmt  == NULL || strchr ("tT·dD"    , a_fmt ) == NULL) {
          DEBUG_YCONV   yLOG_snote   ("illegal format");
-         ystrlcpy (r_out, "#p/fmt", a_max);
+         ystrlcpy (r_out, "#p/fmt", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
@@ -214,7 +217,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
       DEBUG_YCONV   yLOG_snote   ("sci-note");
       if (a_fmt  == NULL || strchr ("eE"    , a_fmt ) == NULL) {
          DEBUG_YCONV   yLOG_snote   ("illegal format");
-         ystrlcpy (r_out, "#p/fmt", a_max);
+         ystrlcpy (r_out, "#p/fmt", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
@@ -223,7 +226,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
       DEBUG_YCONV   yLOG_snote   ("bases");
       if (a_fmt  == NULL || strchr ("-dsfcg:t#", a_fmt ) == NULL) {
          DEBUG_YCONV   yLOG_snote   ("illegal format");
-         ystrlcpy (r_out, "#p/fmt", a_max);
+         ystrlcpy (r_out, "#p/fmt", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
@@ -232,7 +235,7 @@ yconv__4defense           (char a_type, char a_greek, ullong a_ullong, double a_
       DEBUG_YCONV   yLOG_snote   ("reals");
       if (strchr ("?·if·IF,·aA$·sS·cC#·pP"   , a_type) == NULL) {
          DEBUG_YCONV   yLOG_snote   ("illegal format");
-         ystrlcpy (r_out, "#p/fmt", a_max);
+         ystrlcpy (r_out, "#p/fmt", a_wid);
          DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
@@ -308,7 +311,7 @@ yconv__space_decs        (char a_every, char a_char, char b_out [LEN_HUND])
 }
 
 char
-yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND])
+yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_wid, char b_out [LEN_HUND])
 {
    char        rce         =  -10;
    int         l           =    0;
@@ -324,14 +327,14 @@ yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], cha
    if      (a_sigs <  0)  a_sigs = 100;
    /*---(prepare)------------------------*/
    l = strlen (b_out);
-   /*> if (l > a_max)  l = a_max;                                                     <*/
+   /*> if (l > a_wid)  l = a_wid;                                                     <*/
    /*---(walk string)--------------------*/
    for (i = 0; i < l; ++i) {
       if (strchr (a_charset, b_out [i]) != NULL) {
-         if (i < a_max && x_sigs >= a_sigs)  b_out [i] = a_mask;
+         if (i < a_wid && x_sigs >= a_sigs)  b_out [i] = a_mask;
          ++x_sigs;
       }
-      if (i < a_max && x_sigs >= a_sigs && strchr (a_dels, b_out [i]) != NULL)  b_out [i] = a_mask;
+      if (i < a_wid && x_sigs >= a_sigs && strchr (a_dels, b_out [i]) != NULL)  b_out [i] = a_mask;
    }
    /*---(complete)-----------------------*/
    return x_sigs;
@@ -345,7 +348,7 @@ yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], cha
 static void      o___4BASES__________________o (void) {;}
 
 char
-yconv_4base              (ullong a_ullong, double a_double, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char a_spacing, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND])
+yconv_4base              (ullong a_ullong, double a_double, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char a_spacing, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -395,13 +398,13 @@ yconv_4base              (ullong a_ullong, double a_double, char a_prefix [LEN_S
    DEBUG_YCONV   yLOG_value   ("x_base"    , x_base);
    --rce;  if (x_base < 2) {
       DEBUG_YCONV   yLOG_note    ("base too small");
-      ystrlcpy (r_out, "#p/bas", a_max);
+      ystrlcpy (r_out, "#p/bas", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    --rce;  if (x_base >= LEN_HUND) {
       DEBUG_YCONV   yLOG_note    ("base too large");
-      ystrlcpy (r_out, "#p/bas", a_max);
+      ystrlcpy (r_out, "#p/bas", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -410,13 +413,13 @@ yconv_4base              (ullong a_ullong, double a_double, char a_prefix [LEN_S
    DEBUG_YCONV   yLOG_double  ("a_double"  , a_double);
    --rce; if (a_ullong != 0 && a_double != 0) {
       DEBUG_YCONV   yLOG_note    ("a_ullong and a_double can not both be used");
-      ystrlcpy (r_out, "#p/inp", a_max);
+      ystrlcpy (r_out, "#p/inp", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    --rce;  if (x_source == 'd' && a_double < 0.0) {
       DEBUG_YCONV   yLOG_note    ("a_double can not be negative");
-      ystrlcpy (r_out, "#p/neg", a_max);
+      ystrlcpy (r_out, "#p/neg", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -515,21 +518,21 @@ yconv_4base              (ullong a_ullong, double a_double, char a_prefix [LEN_S
    /*---(check length)-------------------*/
    x_len = strlen (x_final);
    DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
-   --rce;  if (x_len >= a_max) {
-      DEBUG_YCONV   yLOG_note    ("output longer than a_max");
-      ystrlcpy (r_out, "#p/max", a_max);
+   --rce;  if (x_len >= a_wid) {
+      DEBUG_YCONV   yLOG_note    ("output longer than a_wid");
+      ystrlcpy (r_out, "#p/max", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(save-back)----------------------*/
-   if (r_out   != NULL)  ystrlcpy (r_out, x_final, a_max);
+   if (r_out   != NULL)  ystrlcpy (r_out, x_final, a_wid);
    /*---(complete)-----------------------*/
    DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
 char
-yconv_4bool              (ullong a_ullong, double a_val, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE])
+yconv_4bool              (ullong a_ullong, double a_val, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;               /* return code for errors    */
@@ -549,7 +552,7 @@ yconv_4bool              (ullong a_ullong, double a_val, char a_cnt, char a_fmt,
    strcpy (r_out, " ");
    DEBUG_YCONV   yLOG_schar   (a_fmt);
    --rce;  if (strchr ("yY"    , a_fmt) == NULL) {
-      ystrlcpy (r_out, "#p/fmt", a_max);
+      ystrlcpy (r_out, "#p/fmt", a_wid);
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
@@ -580,7 +583,7 @@ yconv_4bool              (ullong a_ullong, double a_val, char a_cnt, char a_fmt,
 /*    0000á0011··1000á1101··0111á1110··1010á0100··1100á0110··0111á1111··1111á1111  */
 
 char         /*-> format binary numbers to string ---------[ petal  [ 2f---- ]*/
-yconv_4bin           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND])
+yconv_4bin           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_HUND])
 { 
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -591,14 +594,14 @@ yconv_4bin           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_BIN, 'é', a_ullong, a_double, a_fmt, a_max, NULL, x_prefix, r_out);
+   rc = yconv__4defense  (TYPE_BIN, 'é', a_ullong, a_double, a_wid, a_fmt, NULL, x_prefix, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(prepare)------------------------*/
-   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_BINARY, 4, a_cnt, a_fmt, a_max, r_out);
+   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_BINARY, 4, a_cnt, a_fmt, a_wid, r_out);
    DEBUG_YCONV   yLOG_value   ("yconv4base" , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -612,7 +615,7 @@ yconv_4bin           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
 }
 
 char         /*-> format octal numbers to string ----------[ petal  [ 2f---- ]*/
-yconv_4oct               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_DESC])
+yconv_4oct               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_DESC])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;               /* return code for errors    */
@@ -621,14 +624,14 @@ yconv_4oct               (ullong a_ullong, double a_double, char a_cnt, char a_f
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_OCT, 'ö', a_ullong, a_double, a_fmt, a_max, NULL, x_prefix, r_out);
+   rc = yconv__4defense  (TYPE_OCT, 'ö', a_ullong, a_double, a_wid, a_fmt, NULL, x_prefix, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(translate base)-------*/
-   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_OCTAL , 3, a_cnt, a_fmt, a_max, r_out);
+   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_OCTAL , 3, a_cnt, a_fmt, a_wid, r_out);
    DEBUG_YCONV   yLOG_value   ("yconv4base" , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -642,7 +645,7 @@ yconv_4oct               (ullong a_ullong, double a_double, char a_cnt, char a_f
 }
 
 char
-yconv_4int               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_DESC])
+yconv_4int               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_DESC])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;               /* return code for errors    */
@@ -651,14 +654,14 @@ yconv_4int               (ullong a_ullong, double a_double, char a_cnt, char a_f
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_INT,  0 , a_ullong, a_double, a_fmt, a_max, NULL, x_prefix, r_out);
+   rc = yconv__4defense  (TYPE_INT,  0 , a_ullong, a_double, a_wid, a_fmt, NULL, x_prefix, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(translate base)-------*/
-   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_NUMBER, 3, a_cnt, a_fmt, a_max, r_out);
+   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_NUMBER, 3, a_cnt, a_fmt, a_wid, r_out);
    DEBUG_YCONV   yLOG_value   ("yconv4base" , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -672,7 +675,7 @@ yconv_4int               (ullong a_ullong, double a_double, char a_cnt, char a_f
 }
 
 char         /*-> format hexadecimal numbers to string ----[ petal  [ 2f---- ]*/
-yconv_4hex           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE])
+yconv_4hex           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;               /* return code for errors    */
@@ -681,14 +684,14 @@ yconv_4hex           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_HEX, 'õ', a_ullong, a_double, a_fmt, a_max, NULL, x_prefix, r_out);
+   rc = yconv__4defense  (TYPE_HEX, 'õ', a_ullong, a_double, a_wid, a_fmt, NULL, x_prefix, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(translate base)-------*/
-   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_HEX   , 4, a_cnt, a_fmt, a_max, r_out);
+   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_HEX   , 4, a_cnt, a_fmt, a_wid, r_out);
    DEBUG_YCONV   yLOG_value   ("yconv4base" , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -702,7 +705,7 @@ yconv_4hex           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
 }
 
 char
-yconv_4mongo         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE])
+yconv_4mongo         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -711,14 +714,14 @@ yconv_4mongo         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_MONGO, 'í', a_ullong, a_double, a_fmt, a_max, NULL, x_prefix, r_out);
+   rc = yconv__4defense  (TYPE_MONGO, 'í', a_ullong, a_double, a_wid, a_fmt, NULL, x_prefix, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(prepare)------------------------*/
-   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_MONGO , 4, a_cnt, a_fmt, a_max, r_out);
+   rc = yconv_4base (a_ullong, a_double, x_prefix, YSTR_MONGO , 4, a_cnt, a_fmt, a_wid, r_out);
    DEBUG_YCONV   yLOG_value   ("yconv4base" , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -739,7 +742,7 @@ yconv_4mongo         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
 static void      o___4SPECIAL________________o (void) {;}
 
 char
-yconv_4roman         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE])
+yconv_4roman         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -751,7 +754,7 @@ yconv_4roman         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_ROMAN,  0 , a_ullong, a_double, a_fmt, a_max, NULL, NULL, r_out);
+   rc = yconv__4defense  (TYPE_ROMAN,  0 , a_ullong, a_double, a_wid, a_fmt, NULL, NULL, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -764,8 +767,8 @@ yconv_4roman         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    /*---(quick out for zero)-------------*/
    if (x_int == 0) {
       DEBUG_YCONV   yLOG_note    ("handling zero");
-      if (a_fmt == 'r')  ystrlcpy (r_out, "n", a_max);
-      else               ystrlcpy (r_out, "N", a_max);
+      if (a_fmt == 'r')  ystrlcpy (r_out, "n", a_wid);
+      else               ystrlcpy (r_out, "N", a_wid);
       DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
       return 0;
    }
@@ -786,11 +789,11 @@ yconv_4roman         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
       return rce;
    }
    /*---(overflow)-----------------------*/
-   DEBUG_YCONV   yLOG_value   ("a_max"     , a_max);
+   DEBUG_YCONV   yLOG_value   ("a_wid"     , a_wid);
    x_len = strlen (x_final);
    DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
-   --rce;  if (x_len > a_max) {
-      ystrlcpy (r_out, "#p/max", a_max);
+   --rce;  if (x_len > a_wid) {
+      ystrlcpy (r_out, "#p/max", a_wid);
       DEBUG_YCONV   yLOG_note    ("too long");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -801,7 +804,7 @@ yconv_4roman         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
       DEBUG_YCONV   yLOG_info    ("x_final"   , x_final);
    }
    /*---(save-back)----------------------*/
-   if (r_out  != NULL)  ystrlcpy  (r_out, x_final, a_max);
+   if (r_out  != NULL)  ystrlcpy  (r_out, x_final, a_wid);
    /*---(complete)-----------------------*/
    DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -815,7 +818,7 @@ yconv_4roman         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
 static void      o___4REALS__________________o (void) {;}
 
 char
-yconv__4divide            (double a_source, char a_cnt, char a_uom, char a_max, char *r_sign, llong *r_int, llong *r_dec, llong *r_exp, char r_unit [LEN_SHORT], char r_out [LEN_TITLE])
+yconv__4divide            (double a_source, char a_cnt, char a_uom, char a_wid, char *r_sign, llong *r_int, llong *r_dec, llong *r_exp, char r_unit [LEN_SHORT], char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -846,7 +849,7 @@ yconv__4divide            (double a_source, char a_cnt, char a_uom, char a_max, 
    DEBUG_YCONV   yLOG_char    ("a_uom"     , a_uom);
    --rce;  if (a_cnt < 0 || a_cnt > 9) {
       DEBUG_YCONV   yLOG_note    ("a_cnt out of range (0-9)");
-      if (r_out != NULL)  ystrlcpy (r_out, "#p/dec", a_max);
+      if (r_out != NULL)  ystrlcpy (r_out, "#p/dec", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -855,7 +858,7 @@ yconv__4divide            (double a_source, char a_cnt, char a_uom, char a_max, 
    DEBUG_YCONV   yLOG_value   ("units"     , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_note    ("a_uom not understood");
-      if (r_out != NULL)  ystrlcpy (r_out, "#p/uni", a_max);
+      if (r_out != NULL)  ystrlcpy (r_out, "#p/uni", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -885,7 +888,7 @@ yconv__4divide            (double a_source, char a_cnt, char a_uom, char a_max, 
 }
 
 char
-yconv_4float             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_max, char r_out [LEN_TITLE])
+yconv_4float             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_wid, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -905,7 +908,7 @@ yconv_4float             (ullong a_ullong, double a_double, char a_cnt, char a_f
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_FLOAT,  0 , a_ullong, a_double, a_fmt, a_max, NULL, NULL, r_out);
+   rc = yconv__4defense  (TYPE_FLOAT,  0 , a_ullong, a_double, a_wid, a_fmt, NULL, NULL, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -921,7 +924,7 @@ yconv_4float             (ullong a_ullong, double a_double, char a_cnt, char a_f
    DEBUG_YCONV   yLOG_value   ("x_cnt"     , x_cnt);
    /*---(divide)-------------------------*/
    DEBUG_YCONV   yLOG_char    ("a_uom"    , a_uom);
-   rc = yconv__4divide (x_source, x_cnt , a_uom, a_max, &x_sign, &x_int, &x_dec, NULL, x_unit, r_out);
+   rc = yconv__4divide (x_source, x_cnt , a_uom, a_wid, &x_sign, &x_int, &x_dec, NULL, x_unit, r_out);
    DEBUG_YCONV   yLOG_value   ("divide"    , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -969,7 +972,7 @@ yconv_4float             (ullong a_ullong, double a_double, char a_cnt, char a_f
    DEBUG_YCONV   yLOG_value   ("x_sigs"    , x_sigs);
    --rce;  if (x_sigs > 15) {
       DEBUG_YCONV   yLOG_note    ("double overflow");
-      if (r_out != NULL)  ystrlcpy (r_out, "#p/ovr", a_max);
+      if (r_out != NULL)  ystrlcpy (r_out, "#p/ovr", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -1003,125 +1006,10 @@ yconv_4float             (ullong a_ullong, double a_double, char a_cnt, char a_f
    return 0;
 }
 
-char  yconv_4comma   (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_max, char r_out [LEN_TITLE])  { return yconv_4float (a_ullong, a_double, a_cnt, a_fmt, a_uom, a_max, r_out); }
+char  yconv_4comma   (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_wid, char r_out [LEN_TITLE])  { return yconv_4float (a_ullong, a_double, a_cnt, a_fmt, a_uom, a_wid, r_out); }
 
-/*> char         /+-> format hexadecimal numbers to string ----[ petal  [ 2f---- ]+/                                                  <* 
- *> yconv_4comma         (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_max, char r_out [LEN_TITLE])   <* 
- *> {                                                                                                                                 <* 
- *>    /+---(locals)-----------+-----------+-+/                                                                                       <* 
- *>    char        rce         =  -10;               /+ return code for errors    +/                                                  <* 
- *>    char        rc          =    0;                                                                                                <* 
- *>    int         x_len       =    0;                                                                                                <* 
- *>    int         i           =    0;               /+ iterator -- character     +/                                                  <* 
- *>    char        x_temp      [200] = "";                                                                                            <* 
- *>    char        x_prefix    [200] = "";  /+ temp working string            +/                                                      <* 
- *>    char        x_suffix    [200] = "";  /+ temp working string            +/                                                      <* 
- *>    char        x_final     [200] = "";                                                                                            <* 
- *>    char        x_sign      =    1;                                                                                                <* 
- *>    double      x_scaled    = 0.0;           /+ scaled version                 +/                                                  <* 
- *>    char        x_unit      [LEN_SHORT];                                                                                           <* 
- *>    double      x_round     = 0.0;           /+ rounded off value              +/                                                  <* 
- *>    long      x_exp       = 1;             /+ exponent to round off          +/                                                    <* 
- *>    long      x_int       = 0;             /+ whole part                     +/                                                    <* 
- *>    long      x_frac      = 0;             /+ fractional part                +/                                                    <* 
- *>    long      x_pct       = 1;             /+ fractional part                +/                                                    <* 
- *>    /+---(header)-------------------------+/                                                                                       <* 
- *>    DEBUG_YCONV   yLOG_senter  (__FUNCTION__);                                                                                     <* 
- *>    /+---(defence)------------------------+/                                                                                       <* 
- *>    DEBUG_YCONV   yLOG_spoint  (r_out);                                                                                            <* 
- *>    --rce;  if (r_out == NULL) {                                                                                                   <* 
- *>       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);                                                                             <* 
- *>       return rce;                                                                                                                 <* 
- *>    }                                                                                                                              <* 
- *>    ystrlcpy (r_out, YSTR_EMPTY, a_max);                                                                                           <* 
- *>    DEBUG_YCONV   yLOG_schar   (a_fmt);                                                                                            <* 
- *>    --rce;  if (strchr ("iIfF,cCaAsS$#pP?", a_fmt) == NULL) {                                                                      <* 
- *>       ystrlcpy (r_out, "#p/fmt", a_max);                                                                                          <* 
- *>       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);                                                                             <* 
- *>       return rce;                                                                                                                 <* 
- *>    }                                                                                                                              <* 
- *>                                                                                                                                   <* 
- *>    if (a_double < 0.0)    x_sign  = -1;                                                                                           <* 
- *>    if (a_fmt == '?')   a_fmt   = 'i';                                                                                             <* 
- *>    if (a_fmt == 'i')   a_cnt  =  0;                                                                                               <* 
- *>    /+---(scale)--------------------------+/                                                                                       <* 
- *>    x_scaled = a_double;                                                                                                           <* 
- *>    rc = yconv_4uom (a_uom, &x_scaled);                                                                                            <* 
- *>    --rce;  if (rc < 0) {                                                                                                          <* 
- *>       ystrlcpy (r_out, "#p/uni", a_max);                                                                                          <* 
- *>       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);                                                                             <* 
- *>       return rce;                                                                                                                 <* 
- *>    }                                                                                                                              <* 
- *>    if      (a_uom == '-')   strcpy  (x_unit, "");                                                                                 <* 
- *>    else if (a_uom == '.')   sprintf (x_unit, "%c", G_CHAR_BIGDOT);                                                                <* 
- *>    else                      sprintf (x_unit, "%c", a_uom);                                                                       <* 
- *>    /+---(parse out)----------------------+/                                                                                       <* 
- *>    for (i = 0; i < a_cnt; ++i)  x_exp *= 10;                                                                                      <* 
- *>    x_round  = round (x_scaled * x_sign * x_exp * x_pct);                                                                          <* 
- *>    x_int    = x_round / x_exp;                                                                                                    <* 
- *>    x_frac   = x_round - (x_int * x_exp);                                                                                          <* 
- *>    /+---(assemble prefix)----------------+/                                                                                       <* 
- *>    if (tolower (a_fmt) == '$')  strcat (x_final, "$");                                                                            <* 
- *>    if (x_sign < 0) {                                                                                                              <* 
- *>       if (strchr ("iIf,cspP", tolower (a_fmt)) != NULL)  strcat (x_final, "-");                                                   <* 
- *>       if (strchr ("a$"      , tolower (a_fmt)) != NULL)  strcat (x_final, "(");                                                   <* 
- *>    } else {                                                                                                                       <* 
- *>       if (strchr ("s"       , tolower (a_fmt)) != NULL)  strcat (x_final, "+");                                                   <* 
- *>    }                                                                                                                              <* 
- *>    DEBUG_YCONV  yLOG_snote    (x_final);                                                                                          <* 
- *>    /+---(format integer part)------------+/                                                                                       <* 
- *>    sprintf (x_temp, "%lld", x_int);                                                                                               <* 
- *>    x_len = strlen (x_temp);                                                                                                       <* 
- *>    if (strchr ("iIfF", a_fmt) == NULL)  yconv__space_ints (3, ',', x_temp);                                                       <* 
- *>    strcat (x_final, x_temp);                                                                                                      <* 
- *>    DEBUG_YCONV  yLOG_snote    (x_temp);                                                                                           <* 
- *>    /+---(decimal part)-------------------+/                                                                                       <* 
-*>    if (strchr ("iI", a_fmt) == 0 && a_cnt > 0) {                                                                                  <* 
-   *>       sprintf (x_temp, "%0*lld", a_cnt, x_frac);                                                                                  <* 
-      *>       if (strchr ("ACS#F", a_fmt) != NULL)  yconv__space_decs (3, '\'', x_temp);                                                  <* 
-      *>       strcat  (x_final, ".");                                                                                                     <* 
-      *>       strcat  (x_final, x_temp);                                                                                                  <* 
-      *>    }                                                                                                                              <* 
-      *>    DEBUG_YCONV  yLOG_snote    (x_temp);                                                                                           <* 
-      *>    /+---(assemble suffix)----------------+/                                                                                       <* 
-      *>    strcat (x_final, x_unit);                                                                                                      <* 
-      *>    if (x_sign < 0) {                                                                                                              <* 
-         *>       switch (a_fmt) {                                                                                                            <* 
-            *>       case 'a' : case 'A' : case '$' : strcat (x_final, ")");  break;                                                             <* 
-               *>       case 'p' :                       strcat (x_final, ")");  break;                                                             <* 
-               *>       case 'P' :                       strcat (x_final, "´");  break;                                                             <* 
-               *>       case '#' :                       strcat (x_final, " -"); break;                                                             <* 
-               *>       }                                                                                                                           <* 
-               *>    } else {                                                                                                                       <* 
-                  *>       switch (a_fmt) {                                                                                                            <* 
-                     *>       case 'a' : case 'A' : case '$' : strcat (x_final, "_");  break;                                                             <* 
-                        *>       case 'p' :                       strcat (x_final, ")");  break;                                                             <* 
-                        *>       case 'P' :                       strcat (x_final, "´");  break;                                                             <* 
-                        *>       case '#' :                       strcat (x_final, " +"); break;                                                             <* 
-                        *>       }                                                                                                                           <* 
-                        *>    }                                                                                                                              <* 
-                        *>    if (a_fmt == 'I' && a_cnt > 0) {                                                                                               <* 
-                           *>       for (i = 0; i <= a_cnt; ++i)  strcat (x_final, " ");                                                                        <* 
-                              *>    }                                                                                                                              <* 
-                              *>    DEBUG_YCONV  yLOG_snote    (x_final);                                                                                          <* 
-                              *>    /+---(create)---------------+/                                                                                                 <* 
-                              *>    x_len = strlen (x_final);                                                                                                      <* 
-                              *>    DEBUG_YCONV   yLOG_sint    (a_max);                                                                                            <* 
-                              *>    DEBUG_YCONV   yLOG_sint    (x_len);                                                                                            <* 
-                              *>    --rce;  if (x_len > a_max) {                                                                                                   <* 
-                                 *>       ystrlcpy (r_out, "#p/max", a_max);                                                                                          <* 
-                                    *>       DEBUG_YCONV   yLOG_snote   ("too long");                                                                                    <* 
-                                    *>       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);                                                                             <* 
-                                    *>       return rce;                                                                                                                 <* 
-                                    *>    }                                                                                                                              <* 
-                                    *>    ystrlcpy  (r_out, x_final, a_max);                                                                                             <* 
-                                    *>    /+---(complete)-----------------------+/                                                                                       <* 
-                                    *>    DEBUG_YCONV   yLOG_sexit   (__FUNCTION__);                                                                                     <* 
-                                    *>    return 0;                                                                                                                      <* 
-                                    *> }                                                                                                                                 <*/
-
-char         /*-> format hexadecimal numbers to string ----[ petal  [ 2f---- ]*/
-yconv_4sci           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE])
+char
+yconv_4sci           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -1138,7 +1026,7 @@ yconv_4sci           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_SCI  ,  0 , a_ullong, a_double, a_fmt, a_max, NULL, NULL, r_out);
+   rc = yconv__4defense  (TYPE_SCI  ,  0 , a_ullong, a_double, a_wid, a_fmt, NULL, NULL, r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -1187,19 +1075,19 @@ yconv_4sci           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    /*---(create)---------------*/
    x_len = strlen (x_final);
    DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
-   DEBUG_YCONV   yLOG_value   ("a_max"     , a_max);
-   --rce;  if (x_len > a_max) {
-      ystrlcpy (r_out, "#p/max", a_max);
+   DEBUG_YCONV   yLOG_value   ("a_wid"     , a_wid);
+   --rce;  if (x_len > a_wid) {
+      ystrlcpy (r_out, "#p/max", a_wid);
       DEBUG_YCONV   yLOG_note    ("TOO LONG");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(change marker)--------*/
-   /*> ystrldchg (x_final, 'e', 'Ë', a_max);                                          <*/
-   /*> ystrldchg (x_final, 'E', 'Ë', a_max);                                          <*/
+   /*> ystrldchg (x_final, 'e', 'Ë', a_wid);                                          <*/
+   /*> ystrldchg (x_final, 'E', 'Ë', a_wid);                                          <*/
    /*> DEBUG_YCONV   yLOG_info    ("x_final"   , x_final);                            <*/
    /*---(save-back)------------*/
-   ystrlcpy  (r_out, x_final, a_max);
+   ystrlcpy  (r_out, x_final, a_wid);
    /*---(complete)-----------------------*/
    DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -1233,7 +1121,7 @@ yconv_4sci           (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
  */
 
 char         /*-> format times into strings ---------------[ petal  [ 2f---- ]*/
-yconv_4time          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE])
+yconv_4time          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_wid, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;               /* return code for errors    */
@@ -1257,17 +1145,17 @@ yconv_4time          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
-   ystrlcpy (r_out, YSTR_EMPTY, a_max);
+   ystrlcpy (r_out, YSTR_EMPTY, a_wid);
    DEBUG_YCONV   yLOG_schar   (a_fmt);
    --rce;  if (strchr ("tTdD", a_fmt) == NULL) {
-      ystrlcpy (r_out, "#p/fmt", a_max);
+      ystrlcpy (r_out, "#p/fmt", a_wid);
       DEBUG_YCONV   yLOG_snote   ("format invalid");
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
    DEBUG_YCONV   yLOG_sint    (a_double);
    --rce;  if (a_double < 0) {
-      ystrlcpy (r_out, "#p/neg", a_max);
+      ystrlcpy (r_out, "#p/neg", a_wid);
       DEBUG_YCONV   yLOG_snote   ("epoch number negative");
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
@@ -1330,15 +1218,15 @@ yconv_4time          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    }
    /*---(create)---------------*/
    x_len = strlen (x_final);
-   DEBUG_YCONV   yLOG_sint    (a_max);
+   DEBUG_YCONV   yLOG_sint    (a_wid);
    DEBUG_YCONV   yLOG_sint    (x_len);
-   --rce;  if (x_len > a_max) {
-      ystrlcpy (r_out, "#p/max", a_max);
+   --rce;  if (x_len > a_wid) {
+      ystrlcpy (r_out, "#p/max", a_wid);
       DEBUG_YCONV   yLOG_snote   ("too long");
       DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
-   ystrlcpy  (r_out, x_final, a_max);
+   ystrlcpy  (r_out, x_final, a_wid);
    /*---(complete)-----------------------*/
    DEBUG_YCONV   yLOG_sexit   (__FUNCTION__);
    return 0;
@@ -1352,7 +1240,7 @@ yconv_4time          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
 static void      o___4DRIVER_________________o (void) {;}
 
 char
-yconv_4main          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_max, char r_out [LEN_HUND])
+yconv_4main          (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1362,16 +1250,16 @@ yconv_4main          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
    DEBUG_YCONV   yLOG_char    ("a_fmt"     , a_fmt);
-   if (yconv_format_valid (a_fmt, NULL) < 0) {
+   if (yconv_format_valid (a_fmt, NULL, NULL) < 0) {
       DEBUG_YCONV   yLOG_note    ("a_fmt illegal");
-      ystrlcpy (r_out, "#p/fmt", a_max);
+      ystrlcpy (r_out, "#p/fmt", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    DEBUG_YCONV   yLOG_char    ("a_cnt"   , a_cnt);
-   if (yconv_count_valid (a_cnt) < 0) {
+   if (yconv_count_valid (a_cnt, NULL) < 0) {
       DEBUG_YCONV   yLOG_note    ("a_cnt illegal");
-      ystrlcpy (r_out, "#p/dec", a_max);
+      ystrlcpy (r_out, "#p/dec", a_wid);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -1379,43 +1267,43 @@ yconv_4main          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    switch (tolower (a_fmt)) {
    case 'y' : case 'Y' :
       DEBUG_YCONV   yLOG_note    ("selected boolean");
-      rc = yconv_4bool  (a_ullong, a_double, a_cnt, a_fmt, a_max, r_out);
+      rc = yconv_4bool  (a_ullong, a_double, a_cnt, a_fmt, a_wid, r_out);
       break;
    case 'b' : case 'B' :
       DEBUG_YCONV   yLOG_note    ("selected binary");
       if (a_fmt == 'b')  x_fmt = 'c'; else x_fmt = 'g';
-      rc = yconv_4bin   (a_ullong, a_double, a_cnt, x_fmt, a_max, r_out);
+      rc = yconv_4bin   (a_ullong, a_double, a_cnt, x_fmt, a_wid, r_out);
       break;
    case 'o' : case 'O' :
       DEBUG_YCONV   yLOG_note    ("selected octal");
       if (a_fmt == 'o')  x_fmt = 'c'; else x_fmt = 'g';
-      rc = yconv_4oct   (a_ullong, a_double, a_cnt, x_fmt, a_max, r_out);
+      rc = yconv_4oct   (a_ullong, a_double, a_cnt, x_fmt, a_wid, r_out);
       break;
    case 'x' : case 'X' :
       DEBUG_YCONV   yLOG_note    ("selected hexadecimal");
       if (a_fmt == 'x')  x_fmt = 'c'; else x_fmt = 'g';
-      rc = yconv_4hex   (a_ullong, a_double, a_cnt, x_fmt, a_max, r_out);
+      rc = yconv_4hex   (a_ullong, a_double, a_cnt, x_fmt, a_wid, r_out);
       break;
    case 'z' : case 'Z' :
       DEBUG_YCONV   yLOG_note    ("selected base64/mongo");
       if (a_fmt == 'z')  x_fmt = 'c'; else x_fmt = 'g';
-      rc = yconv_4mongo (a_ullong, a_double, a_cnt, x_fmt, a_max, r_out);
+      rc = yconv_4mongo (a_ullong, a_double, a_cnt, x_fmt, a_wid, r_out);
       break;
    case 'e' : case 'E' :
       DEBUG_YCONV   yLOG_note    ("selected scientific notation");
-      rc = yconv_4sci   (a_ullong, a_double, a_cnt, a_fmt, a_max, r_out);
+      rc = yconv_4sci   (a_ullong, a_double, a_cnt, a_fmt, a_wid, r_out);
       break;
    case 'r' : case 'R' :
       DEBUG_YCONV   yLOG_note    ("selected roman numerals");
-      rc = yconv_4roman (a_ullong, a_double, a_cnt, a_fmt, a_max, r_out);
+      rc = yconv_4roman (a_ullong, a_double, a_cnt, a_fmt, a_wid, r_out);
       break;
    case 'd' : case 't' : case 'D' : case 'T' :
       DEBUG_YCONV   yLOG_note    ("selected time/date");
-      rc = yconv_4time  (a_ullong, a_double, a_cnt, a_fmt, a_max, r_out);
+      rc = yconv_4time  (a_ullong, a_double, a_cnt, a_fmt, a_wid, r_out);
       break;
    default :
       DEBUG_YCONV   yLOG_note    ("selected comma");
-      rc = yconv_4float (a_ullong, a_double, a_cnt, a_fmt, a_uom, a_max, r_out);
+      rc = yconv_4float (a_ullong, a_double, a_cnt, a_fmt, a_uom, a_wid, r_out);
       break;
    }
    DEBUG_YCONV   yLOG_value   ("rc"        , rc);
@@ -1424,16 +1312,156 @@ yconv_4main          (ullong a_ullong, double a_double, char a_cnt, char a_fmt, 
    return rc;
 }
 
+/*>                                                                                    <* 
+ *>    uchar       d_algn;       /+ alignment code                                +/   <* 
+ *>    uchar       d_form;       /+ formatting/filler style                       +/   <* 
+ *>    uchar       d_decs;       /+ number of decimals to be shown                +/   <* 
+ *>    uchar       d_unit;       /+ units for conversion                          +/   <* 
+ *>    uchar       d_fill;       /+ filler for empty spaces                       +/   <* 
+ *>    uchar       d_zero;       /+ empty/zero replacement                        +/   <* 
+ *>    uchar       d_sigs;       /+ significant digits                            +/   <* 
+ *>                                                                                    <*/
+
+/* d_zero
+ * case 'U'  : a_abbr = '-';  break;
+ * case 'q'  : a_abbr = '?';  break;
+ * case '-'  : a_abbr = '-';  break;
+ * case '´'  : a_abbr = '´';  break;
+ *
+ *  zero should handle both zero and negative display
+ *
+ *  -  all normal
+ *  z  show zero as '´', in all number formats
+ *  n  show negative as '<'
+ *  b  both neg and zer are replaces with symbols
+ *
+ */
+
+char
+yconv__4validate        (char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND], char *r_cnt, char *r_zer, char *r_neg, char *r_sig)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
+   /*---(defense on output)--------------*/
+   DEBUG_YCONV   yLOG_point   ("r_out"     , r_out);
+   --rce;  if (r_out == NULL) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_value   ("a_wid"     , a_wid);
+   --rce;  if (a_wid < 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on alignment)-----------*/
+   DEBUG_YCONV   yLOG_char    ("a_ali"     , a_ali);
+   rc = yconv_align_valid (a_ali);
+   DEBUG_YCONV   yLOG_value   ("align"     , rc);
+   if (rc < 0) {
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, "#p/ali");
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on format)--------------*/
+   DEBUG_YCONV   yLOG_char    ("a_fmt"     , a_fmt);
+   rc = yconv_format_valid (a_fmt, NULL, NULL);
+   DEBUG_YCONV   yLOG_value   ("format"    , rc);
+   if (rc < 0) {
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, "#p/fmt");
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on count)---------------*/
+   DEBUG_YCONV   yLOG_char    ("a_cnt"     , a_cnt);
+   rc = yconv_count_valid (a_cnt, r_cnt);
+   DEBUG_YCONV   yLOG_value   ("count"     , rc);
+   if (rc < 0) {
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, "#p/cnt");
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on unit-of-measure)-----*/
+   DEBUG_YCONV   yLOG_char    ("a_uom"     , a_uom);
+   rc = yconv_uom_valid (a_uom);
+   DEBUG_YCONV   yLOG_value   ("uom"       , rc);
+   if (rc < 0) {
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, "#p/uom");
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on filler)--------------*/
+   DEBUG_YCONV   yLOG_char    ("a_fil"     , a_fil);
+   rc = yconv_filler_valid (a_fil);
+   DEBUG_YCONV   yLOG_value   ("filler"    , rc);
+   if (rc < 0) {
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, "#p/fil");
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on clear)---------------*/
+   DEBUG_YCONV   yLOG_char    ("a_clr"     , a_clr);
+   rc = yconv_clear_valid (a_clr, r_zer, r_neg);
+   DEBUG_YCONV   yLOG_value   ("zero"      , rc);
+   if (rc < 0) {
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, "#p/fil");
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on sig-digits)----------*/
+   DEBUG_YCONV   yLOG_char    ("a_sig"     , a_sig);
+   rc = yconv_sigs_valid (a_sig, r_sig);
+   DEBUG_YCONV   yLOG_value   ("sigs"      , rc);
+   if (rc < 0) {
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, "#p/sig");
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
+   return 0;
+}
+
+char
+yconv_4gyges            (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_zer       =  '-';
+   char        x_neg       =  '-';
+   /*---(header)-------------------------*/
+   DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+
+
+   DEBUG_YCONV   yLOG_char    ("a_fmt"     , a_fmt);
+   if (yconv_format_valid (a_fmt, NULL, NULL) < 0) {
+      DEBUG_YCONV   yLOG_note    ("a_fmt illegal");
+      ystrlcpy (r_out, "#p/fmt", a_wid);
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   rc = yconv_clear_valid (a_clr, &x_zer, &x_neg);
+   DEBUG_YCONV   yLOG_value   ("clear"     , rc);
+   --rce;  if (rc < 0)  return rce;
+   /*> if      (a_clr != ' ' && a_double == 0.0)  sprintf (t, "%c", a_clr);           <*/
+   /*> else if (a_neg != ' ' && a_double <  0.0)  sprintf (t, "%c", a_neg);           <*/
+   /*> rc = yconv_4main (0, a_double, a_wid, a_fmt, a_cnt, a_uom, t);                 <*/
+}
+
 char*
-yconv_4quick             (double a_double, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_neg, char a_max)
+yconv_4quick             (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_neg)
 {
    char        rc          =    0;
    char        t           [LEN_HUND]  = "";
    static char x_print     [LEN_HUND]  = "";
-   if      (a_zer != ' ' && a_double == 0.0)  sprintf (t, "%c", a_zer);
+   if      (a_clr != ' ' && a_double == 0.0)  sprintf (t, "%c", a_clr);
    else if (a_neg != ' ' && a_double <  0.0)  sprintf (t, "%c", a_neg);
-   else    rc = yconv_4main (NULL, a_double, a_cnt, a_fmt, a_uom, a_max + 1, t);
-   rc = ystrlpad   (t, x_print, a_fil, a_ali, a_max);
+   else    rc = yconv_4main (0, a_double, a_wid, a_fmt, a_cnt, a_uom, t);
+   rc = ystrlpad   (t, x_print, a_fil, a_ali, a_wid);
    return x_print;
 }
 
