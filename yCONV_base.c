@@ -92,11 +92,12 @@ static struct {
    {  'f'  ,  'e'   ,  "scientific notation, simple"               ,  "31415.927"           ,  "å·····················3.142Ë-5·æ"    ,  "å··············-3.142Ë-5·æ"    },
    {  'f'  ,  'E'   ,  "scientific notation, formal"               ,  "31415.927"           ,  "å················3.141'593Ë-05·æ"    ,  "å·········-3.141'593Ë-05·æ"    },
    /*-top-   -code-   ---description-----------------------------------------------------*/
-   {  'l'  ,  '?'   ,  "do not fill"                               ,  "test"                ,  "å             test            ]æ"    ,  ""                              },
-   {  'l'  ,  '.'   ,  "fill empty space with edots"               ,  "test"                ,  "å·············test············]æ"    ,  ""                              },
-   {  'l'  ,  '-'   ,  "fill empty space with dashes"              ,  "test"                ,  "å-------------test-------------æ"    ,  ""                              },
-   {  'l'  ,  '='   ,  "fill empty space with equal signs"         ,  "test"                ,  "å=============test=============æ"    ,  ""                              },
-   {  'l'  ,  '_'   ,  "fill empty space with undesscores"         ,  "test"                ,  "å_____________test_____________æ"    ,  ""                              },
+   {  'l'  ,  '?'   ,  "do not fill"                               ,  " test "              ,  "å             test            ]æ"    ,  ""                              },
+   {  'l'  ,  '.'   ,  "fill empty space with edots"               ,  " test "              ,  "å············ test ···········]æ"    ,  ""                              },
+   {  'l'  ,  '-'   ,  "fill empty space with dashes"              ,  " test "              ,  "å------------ test ------------æ"    ,  ""                              },
+   {  'l'  ,  '='   ,  "fill empty space with equal signs"         ,  " test "              ,  "å============ test ============æ"    ,  ""                              },
+   {  'l'  ,  '_'   ,  "fill empty space with undesscores"         ,  " test "              ,  "å____________ test ____________æ"    ,  ""                              },
+   {  'l'  ,  '/'   ,  "fill empty space with warning"             ,  " test "              ,  "å·//·//·//·// test ·//·//·//·//æ"    ,  ""                              },
    /*-top-   -code-   ---description-----------------------------------------------------*/
    {  '\'' ,  '?'   ,  "not set, same as '0'"                      ,  ""                    ,  ""                                    ,  ""                              },
    {  '\'' ,  '0'   ,  "show integer only (blocks for bases)"      ,  "3.1415926535"        ,  "å·····························3æ"    ,  ""                              },
@@ -216,7 +217,7 @@ yconv_align_valid     (char a_ali)
 }
 
 char
-yconv_format_valid      (char a_fmt, char *r_range, char *r_type)
+yconv_format_valid      (char a_type, char a_fmt, char *r_range, char *r_type, char *r_fmt)
 {  /*---(design notes)-------------------*/
    /*
     * in gyges, enter these directly into format menu
@@ -225,37 +226,80 @@ yconv_format_valid      (char a_fmt, char *r_range, char *r_type)
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char       *x_valid     = "?··bB·oO·u·xX·zZ··rR·tTdD··if·IF·a$·s·c#·p·eE";
+   char       *x_bases     = "-sdfcfg:t#";
+   char        x_range     =  '-';
+   char        x_type      =  '°';
+   char        x_fmt       =  '°';
    /*---(default)------------------------*/
    if (r_range != NULL)  *r_range = '-';
    if (r_type  != NULL)  *r_type  = '-';
+   if (r_fmt   != NULL)  *r_fmt   = '-';
    /*---(defense)------------------------*/
-   --rce;  if (a_fmt == 0)           return rce;
-   --rce;  if (a_fmt == ' ')         return rce;
-   --rce;  if (a_fmt == '·')         return rce;
+   --rce;  if (a_type == 0)           return rce;
+   --rce;  if (a_type == ' ')         return rce;
+   --rce;  if (a_type == '·')         return rce;
+   --rce;  if (a_fmt  == 0)           return rce;
+   --rce;  if (a_fmt  == ' ')         return rce;
+   --rce;  if (a_fmt  == '·')         return rce;
    /*---(check)--------------------------*/
-   if (strchr (x_valid, a_fmt) == 0) return rce;
-   /*---(save-back)----------------------*/
-   if (r_range != NULL) {
-      if      (strchr ("bBoOuxXzZ", a_fmt) != NULL)  *r_range = 'u';
-      else if (strchr ("rR"       , a_fmt) != NULL)  *r_range = 'r';
-      else if (strchr ("tTdD"     , a_fmt) != NULL)  *r_range = 'u';
-      else                                           *r_range = 'd';
+   --rce;  if (a_type == '*')  {
+      if (strchr (x_valid, a_fmt) == NULL) return rce;
+   } else if (strchr ("bouxz", a_type) != NULL) {
+      if      (strchr (x_valid, a_fmt) != NULL)  ;
+      else if (strchr (x_bases, a_fmt) != NULL)  ;
+      else return rce;
+   } else {
+      if (strchr (x_valid, a_fmt) == NULL) return rce;
    }
-   /*---(save-back)----------------------*/
-   if (r_type  != NULL) {
-      switch (a_fmt) {
-      case  'b' : case  'B' :  *r_type = 'b';  break;
-      case  'o' : case  'O' :  *r_type = 'o';  break;
-      case  'u' :              *r_type = 'u';  break;
-      case  'x' : case  'X' :  *r_type = 'x';  break;
-      case  'z' : case  'Z' :  *r_type = 'z';  break;
-      case  'r' : case  'R' :  *r_type = 'r';  break;
-      case  't' : case  'T' :  *r_type = 't';  break;
-      case  'd' : case  'D' :  *r_type = 't';  break;
-      case  'e' : case  'E' :  *r_type = 'e';  break;
-      default   :              *r_type = 'f';  break;
-      }
+   /*---(handle range globally-----------*/
+   if (a_type == '*')  {
+      if      (strchr ("bBoOuxXzZ", a_fmt) != NULL)   x_range = 'u';
+      else if (strchr ("rR"       , a_fmt) != NULL)   x_range = 'r';
+      else if (strchr ("tTdD"     , a_fmt) != NULL)   x_range = 'u';
+      else                                            x_range = 'd';
    }
+   /*---(handle range locally)-----------*/
+   else {
+      if      (strchr ("bouxz"    , a_type) != NULL)  x_range = 'u';
+      else if (strchr ("r"        , a_type) != NULL)  x_range = 'r';
+      else if (strchr ("t"        , a_type) != NULL)  x_range = 'u';
+      else                                            x_range = 'd';
+   }
+   /*---(handle type/format globally-----*/
+   --rce;  switch (a_fmt) {
+   case  '?' :              x_type = 'f';  x_fmt = 'i';    break;
+   case  'b' : case  'B' :  x_type = 'b';  x_fmt = a_fmt;  break;
+   case  'o' : case  'O' :  x_type = 'o';  x_fmt = a_fmt;  break;
+   case  'u' :              x_type = 'u';  x_fmt = a_fmt;  break;
+   case  'x' : case  'X' :  x_type = 'x';  x_fmt = a_fmt;  break;
+   case  'z' : case  'Z' :  x_type = 'z';  x_fmt = a_fmt;  break;
+   case  'r' : case  'R' :  x_type = 'r';  x_fmt = a_fmt;  break;
+   case  't' : case  'T' :  x_type = 't';  x_fmt = a_fmt;  break;
+   case  'd' : case  'D' :  x_type = 't';  x_fmt = a_fmt;  break;
+   case  'i' : case  'I' :  x_type = 'f';  x_fmt = a_fmt;  break;
+   case  'f' : case  'F' :  x_type = 'f';  x_fmt = a_fmt;  break;
+   case  'a' : case  '$' :  x_type = 'f';  x_fmt = a_fmt;  break;
+   case  's' :              x_type = 'f';  x_fmt = a_fmt;  break;
+   case  'c' : case  '#' :  x_type = 'f';  x_fmt = a_fmt;  break;
+   case  'p' :              x_type = 'f';  x_fmt = a_fmt;  break;
+   case  'e' : case  'E' :  x_type = 'e';  x_fmt = a_fmt;  break;
+   }
+   /*---(update type/format locally------*/
+   --rce;  if (strchr ("ybouxz"   , a_type) != NULL) {
+      if      (strchr (x_bases, a_fmt) != NULL)  x_fmt = a_fmt;
+      else if (a_fmt == tolower (a_type))        x_fmt = 'c';
+      else if (a_fmt == toupper (a_type))        x_fmt = 'g';
+      else return rce;
+      x_type = a_type;
+   }
+   /*---(not found)----------------------*/
+   --rce;  if (a_type != '*' && x_type != a_type)  return rce;
+   --rce;  if (x_type == '°')   return rce;
+   --rce;  if (x_fmt  == '°')   return rce;
+   /*---(save-back)----------------------*/
+   if (r_range != NULL)  *r_range = x_range;
+   if (r_type  != NULL)  *r_type  = x_type;
+   if (r_fmt   != NULL)  *r_fmt   = x_fmt;
    /*---(complete)-----------------------*/
    return 0;
 }
@@ -369,6 +413,137 @@ yconv_sigs_valid        (char a_sig, char *r_sig)
    /*---(save-back)----------------------*/
    if (r_sig  != NULL)  *r_sig  = a_sig - '0';
    /*---(complete)-----------------------*/
+   return 0;
+}
+
+char
+yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND], char *r_type, char *r_fmt, char *r_wid, char *r_range, char *r_cnt, char *r_zer, char *r_neg, char *r_sig)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_type      =  '-';
+   char        x_fmt       =  '-';
+   char        x_wid       =    0;
+   char        x_range     =  '-';
+   char        x_cnt       =    0;
+   char        x_zer       =  '-';
+   char        x_neg       =  '-';
+   char        x_sig       =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
+   /*---(default)------------------------*/
+   if (r_out   != NULL)  strcpy (r_out, "");
+   if (r_type  != NULL)  *r_type  = '-';
+   if (r_fmt   != NULL)  *r_fmt   = '-';
+   if (r_wid   != NULL)  *r_wid   = 0;
+   if (r_range != NULL)  *r_range = '-';
+   if (r_cnt   != NULL)  *r_cnt   = 0;
+   if (r_zer   != NULL)  *r_zer   = '-';
+   if (r_neg   != NULL)  *r_neg   = '-';
+   if (r_sig   != NULL)  *r_sig   = 0;
+   /*---(defense on output)--------------*/
+   DEBUG_YCONV   yLOG_point   ("r_out"     , r_out);
+   --rce;  if (r_out == NULL) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_value   ("a_wid"     , a_wid);
+   --rce;  if (a_wid < 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on alignment)-----------*/
+   --rce;  if (a_scope == '*') {
+      DEBUG_YCONV   yLOG_char    ("a_ali"     , a_ali);
+      rc = yconv_align_valid (a_ali);
+      DEBUG_YCONV   yLOG_value   ("align"     , rc);
+      if (rc < 0) {
+         snprintf (r_out, a_wid + 1, "%s%s", "#p/ali", YSTR_WARNING);
+         DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+   }
+   /*---(defense on format)--------------*/
+   DEBUG_YCONV   yLOG_char    ("a_fmt"     , a_fmt);
+   rc = yconv_format_valid (a_scope, a_fmt, &x_range, &x_type, &x_fmt);
+   DEBUG_YCONV   yLOG_value   ("format"    , rc);
+   --rce;  if (rc < 0) {
+      snprintf (r_out, a_wid + 1, "%s%s", "#p/fmt", YSTR_WARNING);
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(check in on type)---------------*/
+   DEBUG_YCONV   yLOG_char    ("x_type"    , x_type);
+   rc = yconv_type_valid   (x_type, &x_wid, NULL);
+   DEBUG_YCONV   yLOG_value   ("type"      , rc);
+   --rce;  if (rc < 0) {
+      snprintf (r_out, a_wid + 1, "%s%s", "#p/typ", YSTR_WARNING);
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on count)---------------*/
+   DEBUG_YCONV   yLOG_char    ("a_cnt"     , a_cnt);
+   rc = yconv_count_valid (a_cnt, &x_cnt);
+   DEBUG_YCONV   yLOG_value   ("count"     , rc);
+   --rce;  if (rc < 0) {
+      snprintf (r_out, a_wid + 1, "%s%s", "#p/cnt", YSTR_WARNING);
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on unit-of-measure)-----*/
+   DEBUG_YCONV   yLOG_char    ("a_uom"     , a_uom);
+   rc = yconv_uom_valid (a_uom);
+   DEBUG_YCONV   yLOG_value   ("uom"       , rc);
+   --rce;  if (rc < 0) {
+      snprintf (r_out, a_wid + 1, "%s%s", "#p/uom", YSTR_WARNING);
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on filler)--------------*/
+   --rce;  if (a_scope == '*') {
+      DEBUG_YCONV   yLOG_char    ("a_fil"     , a_fil);
+      rc = yconv_filler_valid (a_fil);
+      DEBUG_YCONV   yLOG_value   ("filler"    , rc);
+      if (rc < 0) {
+         snprintf (r_out, a_wid + 1, "%s%s", "#p/fil", YSTR_WARNING);
+         DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+   }
+   /*---(defense on clear)---------------*/
+   --rce;  if (a_scope == '*') {
+      DEBUG_YCONV   yLOG_char    ("a_clr"     , a_clr);
+      rc = yconv_clear_valid (a_clr, &x_zer, &x_neg);
+      DEBUG_YCONV   yLOG_value   ("zero"      , rc);
+      if (rc < 0) {
+         snprintf (r_out, a_wid + 1, "%s%s", "#p/clr", YSTR_WARNING);
+         DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+   }
+   /*---(defense on sig-digits)----------*/
+   --rce;  if (a_scope == '*') {
+      DEBUG_YCONV   yLOG_char    ("a_sig"     , a_sig);
+      rc = yconv_sigs_valid (a_sig, &x_sig);
+      DEBUG_YCONV   yLOG_value   ("sigs"      , rc);
+      if (rc < 0) {
+         snprintf (r_out, a_wid + 1, "%s%s", "#p/sig", YSTR_WARNING);
+         DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+   }
+   /*---(save-back)----------------------*/
+   if (r_type  != NULL)  *r_type  = x_type;
+   if (r_fmt   != NULL)  *r_fmt   = x_fmt;
+   if (r_wid   != NULL)  *r_wid   = x_wid;
+   if (r_range != NULL)  *r_range = x_range;
+   if (r_cnt   != NULL)  *r_cnt   = x_cnt;
+   if (r_zer   != NULL)  *r_zer   = x_zer;
+   if (r_neg   != NULL)  *r_neg   = x_neg;
+   if (r_sig   != NULL)  *r_sig   = x_sig;
+   /*---(complete)-----------------------*/
+   DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return 0;
 }
 

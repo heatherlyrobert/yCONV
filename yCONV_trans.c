@@ -141,7 +141,7 @@ yconv_base2base         (char a_src  [LEN_HUND], char a_ofmt, char r_out [LEN_TI
    DEBUG_YCONV   yLOG_char    ("x_irange" , x_irange);
    /*---(check output)-------------------*/
    DEBUG_YCONV   yLOG_char    ("a_ofmt"   , a_ofmt);
-   rc = yconv_format_valid (a_ofmt, &x_orange, NULL);
+   rc = yconv_format_valid ('*', a_ofmt, &x_orange, NULL, NULL);
    DEBUG_YCONV   yLOG_value   ("valid"    , rc);
    --rce;  if (rc     < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);

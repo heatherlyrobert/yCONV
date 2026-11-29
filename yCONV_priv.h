@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0l"
-#define     P_VERTXT    "improved characteristic validations and unit-tested"
+#define     P_VERNUM    "1.0m"
+#define     P_VERTXT    "massive update to yCONV_base validations including overall (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -228,18 +228,21 @@ extern const tROMAN S_roman [LEN_DESC];
 
 
 
-/*===[[ yCONV_base.c ]]=============(·3)======================================*/
+/*===[[ yCONV_base.c ]]=============(·4)======================================*/
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yCONV_version           (void);
-/*········´ ´··········validation·´ ´·········································*/
+/*········´ ´················type·´ ´·········································*/
 char        yconv_type_valid        (char a_type, char *r_wid, char *r_range);
-char        yconv_format_valid      (char a_fmt, char *r_range, char *r_type);
+/*········´ ´··········validation·´ ´·········································*/
+char        yconv_format_valid      (char a_type, char a_fmt, char *r_range, char *r_type, char *r_fmt);
 char        yconv_count_valid       (char a_cnt, char *r_cnt);
 char        yconv_uom_valid         (char a_uom);
 char        yconv_filler_valid      (char a_fil);
 char        yconv_align_valid       (char a_ali);
 char        yconv_clear_valid       (char a_clr, char *r_zer, char *r_neg);
 char        yconv_sigs_valid        (char a_sig, char *r_sig);
+/*········´ ´·················all·´ ´·········································*/
+char        yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND], char *r_type, char *r_fmt, char *r_wid, char *r_range, char *r_cnt, char *r_zer, char *r_neg, char *r_sig);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -302,7 +305,9 @@ char        yconv_2num              (char a_src [LEN_HUND] , double *r_double);
 
 /*===[[ yCONV_4str.c ]]=======================================================*/
 /*········´ ´············4support·´ ´·········································*/
-char        yconv__4defense         (char a_type, char a_greek, ullong a_ullong, double a_double, char a_wid, char a_fmt, char *r_source, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);
+char        yconv__4values          (char a_type, ullong a_ullong, double a_double, char a_wid, char r_out [LEN_TITLE]);
+char        yconv__4prefix          (char a_type, char a_greek, char a_fmt, char r_prefix [LEN_SHORT]);
+char        yconv__4defense         (char a_type, char a_greek, ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char *r_cnt, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);
 char        yconv__space_ints       (char a_every, char a_char, char b_out [LEN_HUND]);
 char        yconv__space_decs       (char a_every, char a_char, char b_out [LEN_HUND]);
 char        yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND]);

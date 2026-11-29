@@ -71,15 +71,18 @@
 /*===[[ yCONV_base.c ]]=============(·4)======================================*/
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yCONV_version           (void);
-/*········´ ´··········validation·´ ´·········································*/
+/*········´ ´················type·´ ´·········································*/
 char        yconv_type_valid        (char a_type, char *r_wid, char *r_range);
-char        yconv_format_valid      (char a_fmt, char *r_range, char *r_type);
+/*········´ ´··········validation·´ ´·········································*/
+char        yconv_format_valid      (char a_type, char a_fmt, char *r_range, char *r_type, char *r_fmt);
 char        yconv_count_valid       (char a_cnt, char *r_cnt);
 char        yconv_uom_valid         (char a_uom);
 char        yconv_filler_valid      (char a_fil);
 char        yconv_align_valid       (char a_ali);
 char        yconv_clear_valid       (char a_clr, char *r_zer, char *r_neg);
 char        yconv_sigs_valid        (char a_sig, char *r_sig);
+/*········´ ´·················all·´ ´·········································*/
+char        yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND], char *r_type, char *r_fmt, char *r_wid, char *r_range, char *r_cnt, char *r_zer, char *r_neg, char *r_sig);
 /*········´ ´················DONE·´ ´·········································*/
 
 
