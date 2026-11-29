@@ -140,22 +140,22 @@ char        yconv_2num              (char a_src [LEN_HUND] , double *r_double);
 char        yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND]);
 /*········´ ´··············4bases·´ ´·········································*/
 char        yconv_4base             (ullong a_ullong, double a_double, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char a_spacing, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND]);
-char        yconv_4bool             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        yconv_4bin              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND]);
-char        yconv_4oct              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_DESC]);
-char        yconv_4int              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        yconv_4hex              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        yconv_4mongo            (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
+char        yconv_4bool             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
+char        yconv_4bin              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_HUND]);
+char        yconv_4oct              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_DESC]);
+char        yconv_4int              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
+char        yconv_4hex              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
+char        yconv_4mongo            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´············4special·´ ´·········································*/
-char        yconv_4roman            (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        yconv_4time             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
+char        yconv_4roman            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
+char        yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´··············4reals·´ ´·········································*/
-char        yconv_4float            (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_max, char r_out [LEN_TITLE]);
-char        yconv_4comma            (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_uom, char a_max, char r_out [LEN_TITLE]);
-char        yconv_4sci              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
+char        yconv_4float            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_TITLE]);
+char        yconv_4comma            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_TITLE]);
+char        yconv_4sci              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´·············4driver·´ ´·········································*/
 char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
-char*       yconv_4quick            (double a_double, char a_wide, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_neg);
+char*       yconv_4quick            (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_neg);
 /*········´ ´················DONE·´ ´·········································*/
 
 

@@ -157,6 +157,13 @@ yCONV_version           (void)
    return yCONV_ver;
 }
 
+char
+yconv__error            (char a_wid, char a_msg [LEN_TERSE], char r_out [LEN_HUND])
+{
+   snprintf (r_out, a_wid + 1, "%s%s", a_msg, YSTR_WARNING);
+   return 0;
+}
+
 
 
 /*====================------------------------------------====================*/
@@ -459,7 +466,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
       rc = yconv_align_valid (a_ali);
       DEBUG_YCONV   yLOG_value   ("align"     , rc);
       if (rc < 0) {
-         snprintf (r_out, a_wid + 1, "%s%s", "#p/ali", YSTR_WARNING);
+         yconv__error (a_wid, "#p/ali", r_out);
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
@@ -469,7 +476,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
    rc = yconv_format_valid (a_scope, a_fmt, &x_range, &x_type, &x_fmt);
    DEBUG_YCONV   yLOG_value   ("format"    , rc);
    --rce;  if (rc < 0) {
-      snprintf (r_out, a_wid + 1, "%s%s", "#p/fmt", YSTR_WARNING);
+      yconv__error (a_wid, "#p/fmt", r_out);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -478,7 +485,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
    rc = yconv_type_valid   (x_type, &x_wid, NULL);
    DEBUG_YCONV   yLOG_value   ("type"      , rc);
    --rce;  if (rc < 0) {
-      snprintf (r_out, a_wid + 1, "%s%s", "#p/typ", YSTR_WARNING);
+      yconv__error (a_wid, "#p/typ", r_out);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -487,7 +494,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
    rc = yconv_count_valid (a_cnt, &x_cnt);
    DEBUG_YCONV   yLOG_value   ("count"     , rc);
    --rce;  if (rc < 0) {
-      snprintf (r_out, a_wid + 1, "%s%s", "#p/cnt", YSTR_WARNING);
+      yconv__error (a_wid, "#p/cnt", r_out);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -496,7 +503,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
    rc = yconv_uom_valid (a_uom);
    DEBUG_YCONV   yLOG_value   ("uom"       , rc);
    --rce;  if (rc < 0) {
-      snprintf (r_out, a_wid + 1, "%s%s", "#p/uom", YSTR_WARNING);
+      yconv__error (a_wid, "#p/uom", r_out);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -506,7 +513,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
       rc = yconv_filler_valid (a_fil);
       DEBUG_YCONV   yLOG_value   ("filler"    , rc);
       if (rc < 0) {
-         snprintf (r_out, a_wid + 1, "%s%s", "#p/fil", YSTR_WARNING);
+         yconv__error (a_wid, "#p/fil", r_out);
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
@@ -515,9 +522,9 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
    --rce;  if (a_scope == '*') {
       DEBUG_YCONV   yLOG_char    ("a_clr"     , a_clr);
       rc = yconv_clear_valid (a_clr, &x_zer, &x_neg);
-      DEBUG_YCONV   yLOG_value   ("zero"      , rc);
+      DEBUG_YCONV   yLOG_value   ("clear"     , rc);
       if (rc < 0) {
-         snprintf (r_out, a_wid + 1, "%s%s", "#p/clr", YSTR_WARNING);
+         yconv__error (a_wid, "#p/clr", r_out);
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
@@ -528,7 +535,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
       rc = yconv_sigs_valid (a_sig, &x_sig);
       DEBUG_YCONV   yLOG_value   ("sigs"      , rc);
       if (rc < 0) {
-         snprintf (r_out, a_wid + 1, "%s%s", "#p/sig", YSTR_WARNING);
+         yconv__error (a_wid, "#p/sig", r_out);
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
