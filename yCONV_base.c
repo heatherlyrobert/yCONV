@@ -480,8 +480,10 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(check in on type)---------------*/
+   DEBUG_YCONV   yLOG_char    ("x_range"   , x_range);
    DEBUG_YCONV   yLOG_char    ("x_type"    , x_type);
+   DEBUG_YCONV   yLOG_char    ("x_fmt"     , x_fmt);
+   /*---(check in on type)---------------*/
    rc = yconv_type_valid   (x_type, &x_wid, NULL);
    DEBUG_YCONV   yLOG_value   ("type"      , rc);
    --rce;  if (rc < 0) {
@@ -498,6 +500,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
+   DEBUG_YCONV   yLOG_value   ("x_cnt"     , x_cnt);
    /*---(defense on unit-of-measure)-----*/
    DEBUG_YCONV   yLOG_char    ("a_uom"     , a_uom);
    rc = yconv_uom_valid (a_uom);
@@ -528,6 +531,8 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
+      DEBUG_YCONV   yLOG_char    ("x_zer"     , x_zer);
+      DEBUG_YCONV   yLOG_char    ("x_neg"     , x_neg);
    }
    /*---(defense on sig-digits)----------*/
    --rce;  if (a_scope == '*') {
@@ -539,6 +544,7 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
+      DEBUG_YCONV   yLOG_value   ("x_sig"     , x_sig);
    }
    /*---(save-back)----------------------*/
    if (r_type  != NULL)  *r_type  = x_type;

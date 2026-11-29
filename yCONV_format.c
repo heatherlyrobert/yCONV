@@ -261,6 +261,87 @@ ystrlpadquick           (char a_src [LEN_ANY], char a_ali, char a_fil, int a_max
 }
 
 
+char
+yconv__space_ints        (char a_every, char a_char, char b_out [LEN_HUND])
+{
+   char        rce         =  -10;
+   int         l           =    0;
+   uchar       x_ch        =  '-';
+   char        x_pos       =  '-';
+   int         i           =    0;               /* iterator -- character     */
+   char        c           =    0;
+   char        x_mark      [LEN_SHORT] = "";
+   /*---(prepare)------------------------*/
+   --rce;  if (b_out    == NULL)  return rce;
+   l = strlen (b_out);
+   --rce;  if (l     <= 0)        return rce;
+   x_ch  = a_char;
+   --rce;  if (x_ch   < 32 )      return rce;
+   --rce;  if (x_ch  == 127)      return rce;
+   sprintf (x_mark, "%c", x_ch);
+   /*---(walk)---------------------------*/
+   for (i = (l - 1) / a_every; i > 0; --i) {
+      /*---(open space)------------------*/
+      x_pos = l - (i * a_every);
+      ystrlins (x_pos, x_mark, LEN_HUND, b_out, &l);
+      ++c;
+      /*---(done)------------------------*/
+   }
+   return 0;
+}
+
+/*   bit?    Å≥≥≤≥å≤≥≥≥Å≤≥≥≤å≤≤≥≥Å≥≥≤≥å≤≥≥≥Å≥≥≤≥å≤≤≥≥Å≥≥≤≥å≤≥≥≥Å≤≥≥≤å≤≤≥≥Å≥≥≤≥å≤≥≥≥Å≥≤≥≥å≥≤≥≤Å */
+
+char
+yconv__space_decs        (char a_every, char a_char, char b_out [LEN_HUND])
+{
+   int         x_add       =    0;
+   int         x_len       =    0;
+   int         i           =    0;               /* iterator -- character     */
+   /*---(defense)------------------------*/
+   x_len = strlen (b_out);
+   if (x_len <= a_every)    return 0;
+   /*---(add padding)--------------------*/
+   x_add = x_len % a_every;
+   if (x_add > 0)  x_add = a_every - x_add;
+   for (i = 0; i < x_add; ++i)   strcat (b_out, "0");
+   yconv__space_ints     (a_every, a_char, b_out);
+   x_len = strlen (b_out);
+   for (i = 0; i < x_add; ++i)  b_out [--x_len] = '\0';
+   return 0;
+}
+
+char
+yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_wid, char b_out [LEN_HUND])
+{
+   char        rce         =  -10;
+   int         l           =    0;
+   int         i           =    0;
+   char        x_sigs      =    0;
+   /*---(desfense)-----------------------*/
+   --rce;  if (a_charset == NULL)  return rce;
+   --rce;  if (a_dels    == NULL)  return rce;
+   --rce;  if ((uchar) a_mask    <  32)    return rce;
+   --rce;  if ((uchar) a_mask    == 127)   return rce;
+   --rce;  if (b_out     == NULL)  return rce;
+   /*---(range limits)-------------------*/
+   if      (a_sigs <  0)  a_sigs = 100;
+   /*---(prepare)------------------------*/
+   l = strlen (b_out);
+   /*> if (l > a_wid)  l = a_wid;                                                     <*/
+   /*---(walk string)--------------------*/
+   for (i = 0; i < l; ++i) {
+      if (strchr (a_charset, b_out [i]) != NULL) {
+         if (i < a_wid && x_sigs >= a_sigs)  b_out [i] = a_mask;
+         ++x_sigs;
+      }
+      if (i < a_wid && x_sigs >= a_sigs && strchr (a_dels, b_out [i]) != NULL)  b_out [i] = a_mask;
+   }
+   /*---(complete)-----------------------*/
+   return x_sigs;
+}
+
+
 
 
 

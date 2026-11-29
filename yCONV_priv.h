@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0n"
-#define     P_VERTXT    "fully reworked and unit-tested new interface on all éöõí bases"
+#define     P_VERNUM    "1.0o"
+#define     P_VERTXT    "fully reworked and unit-tested new interface on all except int, time, and main/quick"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -313,7 +313,7 @@ char        yconv__space_ints       (char a_every, char a_char, char b_out [LEN_
 char        yconv__space_decs       (char a_every, char a_char, char b_out [LEN_HUND]);
 char        yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND]);
 /*········´ ´··············4bases·´ ´·········································*/
-char        yconv_4base             (ullong a_ullong, double a_double, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char a_spacing, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND]);
+char        yconv_4base             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_spc, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char r_out [LEN_HUND]);
 char        yconv_4bool             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 char        yconv_4bin              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_HUND]);
 char        yconv_4oct              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_DESC]);
