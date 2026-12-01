@@ -169,8 +169,8 @@ yconv_base2base         (char a_src  [LEN_HUND], char a_ofmt, char r_out [LEN_TI
    }
    DEBUG_YCONV   yLOG_value   ("x_max"    , x_max);
    /*---(convert output)-----------------*/
-   if (x_use == 'u')   rc = yconv_4main (x_ullong, 0.0     , a_ofmt, 0, '-', x_max, x_out);
-   else                rc = yconv_4main (0       , x_double, a_ofmt, 0, '-', x_max, x_out);
+   if (x_use == 'u')   rc = yconv_4main (x_ullong, 0.0     , x_max, a_ofmt, '0', '?', x_out);
+   else                rc = yconv_4main (0       , x_double, x_max, a_ofmt, '0', '?', x_out);
    DEBUG_YCONV   yLOG_value   ("4main"    , rc);
    --rce;  if (rc     < 0)  {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);

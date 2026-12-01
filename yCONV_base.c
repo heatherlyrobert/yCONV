@@ -76,7 +76,6 @@ static struct {
    {  'f'  ,  'I'   ,  "interer portion only, delimited"           ,  "1234567.890123"      ,  "å·····················1,234,567æ"    ,  "å··············-1,234,567æ"    },
    {  'f'  ,  'f'   ,  "full real number, without delimiters"      ,  "1234567.890123"      ,  "å················1234567.890123æ"    ,  "å·········-1234567.890123æ"    },
    {  'f'  ,  'F'   ,  "full real number, delimited"               ,  "1234567.890123"      ,  "å·············1,234,567.890'123æ"    ,  "å······-1,234,567.890'123æ"    },
-   {  'f'  ,  ','   ,  "full real number, delimited (same as 'F')" ,  ""                    ,  ""                                    ,  ""                              },
    /*-top-   -code-   ---description-----------------------------------------------------*/
    {  'f'  ,  'a'   ,  "real number in accounting format"          ,  "1234567.890123"      ,  "å·················1,234,567.89·æ"    ,  "å··········(1,234,567.89)æ"    },
    {  'f'  ,  '$'   ,  "real number in accounting/dollar format"   ,  "1234567.890123"      ,  "å················$1,234,567.89·æ"    ,  "å·········$(1,234,567.89)æ"    },
@@ -87,7 +86,6 @@ static struct {
    {  'f'  ,  'c'   ,  "real number in clear, sig digits format"   ,  "34567.890123"        ,  "å··············34,567890'123·+æ"    ,  "å········34,567890'123·-æ"    },
    /*-top-   -code-   ---description-----------------------------------------------------*/
    {  'f'  ,  'p'   ,  "point or enumeration"                      ,  "23"                  ,  "å··························23)·æ"    ,  "å···················-23)·æ"    },
-   {  'f'  ,  'P'   ,  "point or enumeration"                      ,  "23"                  ,  "å··························23´·æ"    ,  "å···················-23´·æ"    },
    /*-top-   -code-   ---description-----------------------------------------------------*/
    {  'f'  ,  'e'   ,  "scientific notation, simple"               ,  "31415.927"           ,  "å·····················3.142Ë-5·æ"    ,  "å··············-3.142Ë-5·æ"    },
    {  'f'  ,  'E'   ,  "scientific notation, formal"               ,  "31415.927"           ,  "å················3.141'593Ë-05·æ"    ,  "å·········-3.141'593Ë-05·æ"    },
@@ -176,7 +174,7 @@ yconv_type_valid        (char a_type, char *r_wid, char *r_range)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
-   char       *x_valid     = "bouxz·rt·fe";
+   char       *x_valid     = "ybouxz·rt·fe";
    /*---(default)------------------------*/
    if (r_wid   != NULL)  *r_wid   = 0;
    if (r_range != NULL)  *r_range = '-';
@@ -194,10 +192,10 @@ yconv_type_valid        (char a_type, char *r_wid, char *r_range)
    }
    /*---(save-back)----------------------*/
    if (r_range != NULL) {
-      if      (strchr ("bouxz", a_type) != NULL)  *r_range = 'u';
-      else if (strchr ("r"    , a_type) != NULL)  *r_range = 'r';
-      else if (strchr ("t"    , a_type) != NULL)  *r_range = 'u';
-      else                                        *r_range = 'd';
+      if      (strchr ("ybouxz", a_type) != NULL)  *r_range = 'u';
+      else if (strchr ("r"     , a_type) != NULL)  *r_range = 'r';
+      else if (strchr ("t"     , a_type) != NULL)  *r_range = 'u';
+      else                                         *r_range = 'd';
    }
    /*---(complete)-----------------------*/
    return 0;
@@ -212,7 +210,7 @@ yconv_align_valid     (char a_ali)
     */
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
-   char       *x_valid     = "?··<|>··[^]··{}";
+   char       *x_valid     = "?··<|>··[^]··(')··{}··:";
    /*---(defense)------------------------*/
    --rce;  if (a_ali  ==  0 )                    return rce;
    --rce;  if (a_ali  == ' ')                    return rce;
@@ -224,7 +222,7 @@ yconv_align_valid     (char a_ali)
 }
 
 char
-yconv_format_valid      (char a_type, char a_fmt, char *r_range, char *r_type, char *r_fmt)
+yconv_format_valid      (char a_scope, char a_fmt, char *r_range, char *r_type, char *r_fmt)
 {  /*---(design notes)-------------------*/
    /*
     * in gyges, enter these directly into format menu
@@ -242,39 +240,23 @@ yconv_format_valid      (char a_type, char a_fmt, char *r_range, char *r_type, c
    if (r_type  != NULL)  *r_type  = '-';
    if (r_fmt   != NULL)  *r_fmt   = '-';
    /*---(defense)------------------------*/
-   --rce;  if (a_type == 0)           return rce;
-   --rce;  if (a_type == ' ')         return rce;
-   --rce;  if (a_type == '·')         return rce;
-   --rce;  if (a_fmt  == 0)           return rce;
-   --rce;  if (a_fmt  == ' ')         return rce;
-   --rce;  if (a_fmt  == '·')         return rce;
+   --rce;  if (a_fmt  == 0 || strchr (" ·", a_fmt) != NULL)  return rce;
    /*---(check)--------------------------*/
-   --rce;  if (a_type == '*')  {
+   --rce;  if (a_scope == '*')  {
       if (strchr (x_valid, a_fmt) == NULL) return rce;
-   } else if (strchr ("bouxz", a_type) != NULL) {
+   } else if (strchr ("ybouxz", a_scope) != NULL) {
       if      (strchr (x_valid, a_fmt) != NULL)  ;
       else if (strchr (x_bases, a_fmt) != NULL)  ;
       else return rce;
    } else {
       if (strchr (x_valid, a_fmt) == NULL) return rce;
    }
-   /*---(handle range globally-----------*/
-   if (a_type == '*')  {
-      if      (strchr ("bBoOuxXzZ", a_fmt) != NULL)   x_range = 'u';
-      else if (strchr ("rR"       , a_fmt) != NULL)   x_range = 'r';
-      else if (strchr ("tTdD"     , a_fmt) != NULL)   x_range = 'u';
-      else                                            x_range = 'd';
-   }
-   /*---(handle range locally)-----------*/
-   else {
-      if      (strchr ("bouxz"    , a_type) != NULL)  x_range = 'u';
-      else if (strchr ("r"        , a_type) != NULL)  x_range = 'r';
-      else if (strchr ("t"        , a_type) != NULL)  x_range = 'u';
-      else                                            x_range = 'd';
-   }
    /*---(handle type/format globally-----*/
+   DEBUG_YCONV   yLOG_char    ("a_scope"   , a_scope);
+   DEBUG_YCONV   yLOG_char    ("a_fmt"     , a_fmt);
    --rce;  switch (a_fmt) {
    case  '?' :              x_type = 'f';  x_fmt = 'i';    break;
+   case  'y' : case  'Y' :  x_type = 'y';  x_fmt = a_fmt;  break;
    case  'b' : case  'B' :  x_type = 'b';  x_fmt = a_fmt;  break;
    case  'o' : case  'O' :  x_type = 'o';  x_fmt = a_fmt;  break;
    case  'u' :              x_type = 'u';  x_fmt = a_fmt;  break;
@@ -291,18 +273,36 @@ yconv_format_valid      (char a_type, char a_fmt, char *r_range, char *r_type, c
    case  'p' :              x_type = 'f';  x_fmt = a_fmt;  break;
    case  'e' : case  'E' :  x_type = 'e';  x_fmt = a_fmt;  break;
    }
+   DEBUG_YCONV   yLOG_char    ("x_type"    , x_type);
+   DEBUG_YCONV   yLOG_char    ("x_fmt"     , x_fmt);
    /*---(update type/format locally------*/
-   --rce;  if (strchr ("ybouxz"   , a_type) != NULL) {
-      if      (strchr (x_bases, a_fmt) != NULL)  x_fmt = a_fmt;
-      else if (a_fmt == tolower (a_type))        x_fmt = 'c';
-      else if (a_fmt == toupper (a_type))        x_fmt = 'g';
+   --rce;  if (strchr ("yboxz"   , a_scope) != NULL) {
+      if      (strchr (x_bases, a_fmt) != NULL)   x_fmt = a_fmt;
+      else if (a_fmt == tolower (a_scope))        x_fmt = 'c';
+      else if (a_fmt == toupper (a_scope))        x_fmt = 'g';
       else return rce;
-      x_type = a_type;
+      x_type = a_scope;
+   }
+   DEBUG_YCONV   yLOG_char    ("x_type"    , x_type);
+   DEBUG_YCONV   yLOG_char    ("x_fmt"     , x_fmt);
+   /*---(handle range globally-----------*/
+   if (a_scope == '*')  {
+      if      (strchr ("yYbBoOuxXzZ", a_fmt) != NULL)    x_range = 'u';
+      else if (strchr ("rR"         , a_fmt) != NULL)    x_range = 'r';
+      else if (strchr ("tTdD"       , a_fmt) != NULL)    x_range = 'u';
+      else                                               x_range = 'd';
+   }
+   /*---(handle range locally)-----------*/
+   else {
+      if      (strchr ("ybouxz"     , a_scope) != NULL)  x_range = 'u';
+      else if (strchr ("r"          , a_scope) != NULL)  x_range = 'r';
+      else if (strchr ("t"          , a_scope) != NULL)  x_range = 'u';
+      else                                               x_range = 'd';
    }
    /*---(not found)----------------------*/
-   --rce;  if (a_type != '*' && x_type != a_type)  return rce;
-   --rce;  if (x_type == '°')   return rce;
-   --rce;  if (x_fmt  == '°')   return rce;
+   --rce;  if (a_scope != '*' && x_type != a_scope)  return rce;
+   --rce;  if (x_type  == '°')   return rce;
+   --rce;  if (x_fmt   == '°')   return rce;
    /*---(save-back)----------------------*/
    if (r_range != NULL)  *r_range = x_range;
    if (r_type  != NULL)  *r_type  = x_type;
@@ -361,7 +361,7 @@ yconv_filler_valid      (char a_fil)
     */
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
-   char       *x_valid     = "?··!··.-=_";
+   char       *x_valid     = "?··!··.-=_/";
    /*---(defense)------------------------*/
    --rce;  if (a_fil ==  0 )                     return rce;
    --rce;  if (a_fil == ' ')                     return rce;

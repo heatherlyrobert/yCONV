@@ -485,12 +485,13 @@ yconv_2oct                (char a_src [LEN_DESC] , ullong *r_ullong, double *r_d
 }
 
 char
-yconv_2int                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double)
+yconv_2ullong             (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double)
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
    char        rc          =    0;
    char        x_src       [LEN_TITLE] = "";
+   int         l           =    0;
    char        x_sign      =   +1;
    ullong      x_final     =    0;               /* final value               */
    /*---(header)-------------------------*/
@@ -502,8 +503,13 @@ yconv_2int                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_d
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(get the sign)-------------------*/
+   /*---(check ullong suffix)------------*/
+   DEBUG_YCONV   yLOG_info    ("a_src"       , a_src);
    ystrlcpy (x_src, a_src, LEN_TITLE);
+   l = strlen (x_src);
+   if (x_src [l - 1] == 'u')  x_src [l - 1] = '\0';
+   DEBUG_YCONV   yLOG_info    ("x_src"       , x_src);
+   /*---(get the sign)-------------------*/
    rc = yconv__2sign (x_src, &x_sign);
    DEBUG_YCONV   yLOG_value   ("yconv__2sign", rc);
    --rce;  if (rc < 0) {
@@ -1138,6 +1144,13 @@ yconv__2type            (char a_src [LEN_HUND], char *r_range)
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return TYPE_FAIL;
    }
+   /*---(ullong)-------------------------*/
+   if (a_src [l -1] == 'u' && strchr (YSTR_NUMBER, a_src [0]) != NULL) {
+      DEBUG_YCONV   yLOG_note    ("ullong suffix");
+      if (r_range != NULL)  *r_range = 'u';
+      DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
+      return TYPE_ULLONG;
+   }
    /*---(real numbers)-------------------*/
    c  = ystrldcnt (a_src, '.', LEN_HUND);
    c += ystrldcnt (a_src, '', LEN_HUND);
@@ -1295,9 +1308,9 @@ yconv_2main               (char a_src [LEN_HUND] , char *r_type, ullong *r_ullon
       DEBUG_YCONV   yLOG_note    ("octal");
       rc = yconv_2oct    (a_src, r_ullong, r_double);
       break;
-   case TYPE_INT   :
-      DEBUG_YCONV   yLOG_note    ("integer");
-      rc = yconv_2int    (a_src, r_ullong,  r_double);
+   case TYPE_INT   : case TYPE_ULLONG :
+      DEBUG_YCONV   yLOG_note    ("ullong");
+      rc = yconv_2ullong (a_src, r_ullong,  r_double);
       break;
    case TYPE_HEX   :
       DEBUG_YCONV   yLOG_note    ("hexadecimal");
@@ -1312,7 +1325,7 @@ yconv_2main               (char a_src [LEN_HUND] , char *r_type, ullong *r_ullon
       rc = yconv_2roman  (a_src, r_ullong, r_double);
       break;
    case TYPE_FLOAT :
-      DEBUG_YCONV   yLOG_note    ("comma");
+      DEBUG_YCONV   yLOG_note    ("float");
       rc = yconv_2float  (a_src, r_ullong, r_double);
       break;
    default         :

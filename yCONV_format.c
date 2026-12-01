@@ -85,10 +85,10 @@ ystrldisp                (char a_txt [LEN_HUND], char a_len, char a_out [LEN_ANY
 }
 
 char
-yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY])
+yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil, char b_out [LEN_ANY])
 {
    /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;               /* return code for errors    */
+   char        rce         =  -10;
    int         x_len       =    0;
    char        x_temp      [200] = "";
    char        x_final     [200] = "";
@@ -96,18 +96,20 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    char       *x_back      = YSTR_EMPTY;
    int         i           =    0;
    int         x_npre      =    0;              /* number of prefix fills     */
+   char       *x_opre      = NULL;              /* number of prefix fills     */
    int         x_nsuf      =    0;              /* number of suffix fills     */
+   char       *x_osuf      = NULL;
    int         x_off       =    0;              /* position of content beg    */
    int         x_adj       =    0;              /* adjusted width             */
    int         x_width     =    0;
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(default)------------------------*/
-   if (r_out  != NULL)   strcpy (r_out, "");
+   if (b_out  != NULL)   strcpy (b_out, "");
    /*---(defence)------------------------*/
-   DEBUG_YCONV   yLOG_point   ("r_out"     , r_out);
-   --rce;  if (r_out == NULL) {
-      DEBUG_YCONV   yLOG_note    ("r_out null");
+   DEBUG_YCONV   yLOG_point   ("b_out"     , b_out);
+   --rce;  if (b_out == NULL) {
+      DEBUG_YCONV   yLOG_note    ("b_out null");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -119,28 +121,28 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    }
    DEBUG_YCONV   yLOG_point   ("a_src"     , a_src);
    --rce;  if (a_src == NULL) {
-      yconv__error (a_wid, "#p/src", r_out);
+      yconv__error (a_wid, "#p/src", b_out);
       DEBUG_YCONV   yLOG_note    ("a_src null");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    DEBUG_YCONV   yLOG_info    ("a_src"     , a_src);
-   DEBUG_YCONV   yLOG_char    ("a_fil"     , a_ali);
+   DEBUG_YCONV   yLOG_char    ("a_fil"     , a_fil);
    rce;  if (yconv_filler_valid (a_fil) < 0) {
-      yconv__error (a_wid, "#p/fil", r_out);
+      yconv__error (a_wid, "#p/fil", b_out);
       DEBUG_YCONV   yLOG_note    ("a_fil illegal");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    DEBUG_YCONV   yLOG_char    ("a_ali"     , a_ali);
    --rce;  if (yconv_align_valid (a_ali) < 0) {
-      yconv__error (a_wid, "#p/ali", r_out);
+      yconv__error (a_wid, "#p/ali", b_out);
       DEBUG_YCONV   yLOG_note    ("a_ali illegal");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(create blank)-------------------*/
-   ystrlcpy (r_out, YSTR_EMPTY, a_wid);
+   ystrlcpy (b_out, YSTR_EMPTY, a_wid);
    /*---(prepare)------------------------*/
    if (a_ali == '?')  a_ali = '<';
    x_len  = strlen (a_src);
@@ -148,8 +150,8 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    /*---(shortcut for exact size)--------*/
    if (x_len == a_wid) {
       DEBUG_YCONV   yLOG_note    ("x_len == a_wid, just copy");
-      sprintf (r_out, "%-*.*s", a_wid, a_wid, a_src);
-      yLOG_info    ("r_out"     , r_out);
+      sprintf (b_out, "%-*.*s", a_wid, a_wid, a_src);
+      yLOG_info    ("b_out"     , b_out);
       DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
       return 0;
    }
@@ -161,82 +163,139 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
          DEBUG_YCONV   yLOG_note    ("right side trunc");
          x_adj  = a_wid - 1;
          x_off  = 0;
-         sprintf (r_out, "%-*.*s>", x_adj, x_adj, a_src + x_off);
+         sprintf (b_out, "%-*.*s>", x_adj, x_adj, a_src + x_off);
          break;
       case '|' : case '^' :
          DEBUG_YCONV   yLOG_note    ("both side trunc");
          x_adj  = a_wid - 2;
          x_off  = x_len - a_wid - ((x_len - a_wid) / 2) + 1;
-         sprintf (r_out, "<%-*.*s>", x_adj, x_adj, a_src + x_off);
+         sprintf (b_out, "<%-*.*s>", x_adj, x_adj, a_src + x_off);
          break;
       case '>' : case ']' : case '}' : case '\'' :
          DEBUG_YCONV   yLOG_note    ("left side trunc");
          x_adj  = a_wid - 1;
          x_off  = x_len - a_wid + 1;
-         sprintf (r_out, "<%-*.*s", x_adj, x_adj, a_src + x_off);
+         sprintf (b_out, "<%-*.*s", x_adj, x_adj, a_src + x_off);
          break;
       }
-      DEBUG_YCONV   yLOG_info    ("r_out"     , r_out);
+      DEBUG_YCONV   yLOG_info    ("b_out"     , b_out);
       DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
       return 0;
    }
    /*---(set filler)---------------------*/
    switch (a_fil) {
    case '?' : x_fore = x_back = YSTR_EMPTY;                  break;
+   case '!' : x_fore = x_back = YSTR_EMPTY;                  break;
    case '.' : x_fore = x_back = YSTR_EDOTS;                  break;
    case '-' : x_fore = x_back = YSTR_DASH;                   break;
    case '=' : x_fore = x_back = YSTR_EQUAL;                  break;
    case '_' : x_fore = x_back = YSTR_UNDER;                  break;
-   case '!' : x_fore = x_back = YSTR_COND;                   break;
-   case '+' : x_fore = x_back = YSTR_PLUS;                   break;
-   case '@' : x_fore = x_back = YSTR_BIGDOT;                 break;
-   case '~' : x_fore = x_back = YSTR_RULER;                  break;
+   case '/' : x_fore = x_back = YSTR_WARNING;                break;
    default  : x_fore = x_back = YSTR_EMPTY;                  break;
    }
    DEBUG_YCONV   yLOG_info    ("x_fore"    , x_fore);
    DEBUG_YCONV   yLOG_info    ("x_back"    , x_back);
-   /*---(prefix/suffix)------------------*/
-   sprintf (x_temp, "%s"     , a_src);
-   switch (a_ali) {
-   case '{' :
-      if (x_len + 4 <= a_wid)  sprintf (x_temp, "%2.2s%s", x_fore + 1, a_src);
-      a_ali = '[';
-      break;
-   case '}' :
-      if (x_len + 4 <= a_wid)  sprintf (x_temp, "%s%2.2s", a_src, x_back + a_wid - 3);
-      a_ali = ']';
-      break;
-   }
-   DEBUG_YCONV   yLOG_info    ("x_temp"    , x_temp);
-   x_len  = strlen (x_temp);
-   DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
    /*---(fix formats)--------------------*/
    if (x_len + 2 > a_wid) {
       DEBUG_YCONV   yLOG_note    ("x_len close to a_wid, check align codes");
       switch (a_ali) {
-      case '[' :    a_ali = '<'; break;
-      case ']' :    a_ali = '>'; break;
+      case '[' : case '{' : case '(' :    a_ali = '<';  break;
+      case ']' : case '}' : case ')' :    a_ali = '>';  break;
+      case '^' :                          a_ali = '|';  break;
       }
    }
    DEBUG_YCONV   yLOG_char    ("a_ali"     , a_ali);
-   /*---(create)-------------------------*/
-   x_nsuf  = (a_wid - x_len) / 2;
-   DEBUG_YCONV   yLOG_value   ("x_nsuf"    , x_nsuf);
-   x_npre  = a_wid - x_len - x_nsuf;
-   DEBUG_YCONV   yLOG_value   ("x_npre"    , x_npre);
+   /*---(handle bracketed)---------------*/
    switch (a_ali) {
-   case '<' : sprintf (x_final, "%s%.*s", x_temp, a_wid - x_len, x_back + x_len);                                     break;
-   case ':' : sprintf (x_final, "%s%.*s :", x_temp, a_wid - x_len - 2, x_back + x_len);                                break;
-   case '>' : sprintf (x_final, "%.*s%s", a_wid - x_len, x_fore, x_temp);                                             break;
-   case '\'': sprintf (x_final, "%.*s%s :", a_wid - x_len - 2, x_fore, x_temp);                                        break;
-   case '|' : sprintf (x_final, "%.*s%s%.*s", x_npre, x_fore, x_temp, x_nsuf, x_back + x_len + x_npre);               break;
-   case '[' : sprintf (x_final, "[%s%.*s]", x_temp, a_wid - x_len - 2, x_back + x_len + 1);                           break;
-   case ']' : sprintf (x_final, "[%.*s%s]", a_wid - x_len - 2, x_fore + 1, x_temp);                                   break;
-   case '^' : sprintf (x_final, "[%.*s%s%.*s]", x_npre - 1, x_fore + 1, x_temp, x_nsuf - 1, x_back + x_len + x_npre); break;
+   case '(' : case ')' : case '\'' :
+      sprintf (x_temp, "[ %s ]"   , a_src);
+      break;
+   case '{' :
+      sprintf (x_temp, "%2.2s %s ", x_fore, a_src);
+      break;
+   case '<' :
+      sprintf (x_temp, "%s "      , a_src);
+      break;
+   case '|' : case '^' : case '[' : case ']' :
+      sprintf (x_temp, " %s "     , a_src);
+      break;
+   case '>' :
+      sprintf (x_temp, " %s"      , a_src);
+      break;
+   case '}' :
+      sprintf (x_temp, " %s %2.2s", a_src, x_back);
+      break;
+   case ':' :
+      sprintf (x_temp, " %s :"    , a_src);
+      break;
+   }
+   DEBUG_YCONV   yLOG_info    ("x_temp"    , x_temp);
+   x_len = strlen (x_temp);
+   DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
+   /*---(figure fill spaces)-------------*/
+   switch (a_ali) {
+   case '<' : case '[' : case '{' : case '(' :
+      if (a_ali == '[')  ++x_len;
+      x_nsuf = a_wid - x_len;
+      x_osuf = x_back + x_len;
+      if (a_ali == '[')  --x_nsuf;
+      /*> if (a_ali == '{')  { x_npre  = 2; x_nsuf -= 2;  x_opre = x_fore + 1; x_osuf += 2; }   <*/
+      break;
+   case '|' : case '^' : case '\'' :
+      if (a_ali == '^')  x_len += 2;
+      x_nsuf = (a_wid - x_len) / 2;
+      x_npre = a_wid - x_len - x_nsuf;
+      x_osuf = x_back + x_len + x_npre;
+      x_opre = x_fore;
+      if (a_ali == '^')  { ++x_osuf; ++x_opre; }
+      break;
+   case '>' : case ']' : case '}' : case ')' : case ':' :
+      if (a_ali == ']')  ++x_len;
+      x_npre = a_wid - x_len;
+      x_opre = x_fore;
+      if (a_ali == ']')  { --x_npre; ++x_opre; }
+      /*> if (a_ali == '}')  { x_npre -= 2; ++x_opre;  x_nsuf  = 2; x_osuf = x_back + x_len + 3; }   <*/
+      break;
+   }
+   DEBUG_YCONV   yLOG_complex ("sizing"    , "%c  %4d %4d %4d", a_ali, x_npre, x_len, x_nsuf);
+   /*---(create)-------------------------*/
+   switch (a_ali) {
+   case '<' : case '(' :  case '{' :
+      DEBUG_YCONV   yLOG_note    ("create a lefty");
+      sprintf (x_final, "%s%.*s"      , x_temp, x_nsuf, x_osuf);
+      break;
+   case '|' : case '\'' :
+      DEBUG_YCONV   yLOG_note    ("create a centery");
+      sprintf (x_final, "%.*s%s%.*s"  , x_npre, x_fore, x_temp, x_nsuf, x_osuf);
+      break;
+   case '>' : case ')' : case '}' : case ':' :
+      DEBUG_YCONV   yLOG_note    ("create a righty");
+      sprintf (x_final, "%.*s%s"      , x_npre, x_fore, x_temp);
+      break;
+   case '[' :
+      DEBUG_YCONV   yLOG_note    ("create a bracketed lefty");
+      sprintf (x_final, "[%s%.*s]"    , x_temp, x_nsuf, x_osuf);
+      break;
+   case '^' :
+      DEBUG_YCONV   yLOG_note    ("create a bracketed centery");
+      sprintf (x_final, "[%.*s%s%.*s]", x_npre, x_opre, x_temp, x_nsuf, x_osuf);
+      break;
+   case ']' :
+      DEBUG_YCONV   yLOG_note    ("create a bracketed righty");
+      sprintf (x_final, "[%.*s%s]"    , x_npre, x_opre, x_temp);
+      break;
    }
    DEBUG_YCONV   yLOG_info    ("x_final"   , x_final);
-   /*---(copy)---------------------------*/
-   ystrlcpy (r_out, x_final, a_wid + 1);
+   /*---(check length)-------------------*/
+   x_len = strlen (x_final);
+   DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
+   --rce;  if (x_len > a_wid) {
+      yconv__error (a_wid, "#p/pad", b_out);
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(save-back)----------------------*/
+   ystrlcpy (b_out, x_final, a_wid + 1);
    /*---(complete)-----------------------*/
    DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -312,32 +371,80 @@ yconv__space_decs        (char a_every, char a_char, char b_out [LEN_HUND])
 }
 
 char
-yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_wid, char b_out [LEN_HUND])
+yconv_sigs              (char a_charset [LEN_HUND], char a_cover [LEN_LABEL], char a_wid, char a_sigs, char a_mask, char b_out [LEN_HUND])
 {
+   /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    int         l           =    0;
    int         i           =    0;
+   char        x_ch        =  '-';
    char        x_sigs      =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(desfense)-----------------------*/
-   --rce;  if (a_charset == NULL)  return rce;
-   --rce;  if (a_dels    == NULL)  return rce;
-   --rce;  if ((uchar) a_mask    <  32)    return rce;
-   --rce;  if ((uchar) a_mask    == 127)   return rce;
-   --rce;  if (b_out     == NULL)  return rce;
+   DEBUG_YCONV   yLOG_point   ("a_charset" , a_charset);
+   --rce;  if (a_charset == NULL) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_info    ("a_charset" , a_charset);
+   DEBUG_YCONV   yLOG_point   ("a_cover"   , a_cover);
+   --rce;  if (a_cover   == NULL) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_info    ("a_cover"   , a_cover);
+   DEBUG_YCONV   yLOG_char    ("a_mask"    , a_mask);
+   --rce;  if ((uchar) a_mask    <  32 || (uchar) a_mask    == 127) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_point   ("b_out"     , b_out);
+   --rce;  if (b_out     == NULL ) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_info    ("b_out"     , b_out);
    /*---(range limits)-------------------*/
-   if      (a_sigs <  0)  a_sigs = 100;
+   DEBUG_YCONV   yLOG_value   ("a_sigs"    , a_sigs);
+   if (a_sigs <= 0)  a_sigs = 100;
    /*---(prepare)------------------------*/
+   DEBUG_YCONV   yLOG_value   ("a_wid"     , a_wid);
    l = strlen (b_out);
-   /*> if (l > a_wid)  l = a_wid;                                                     <*/
+   DEBUG_YCONV   yLOG_value   ("l"         , l);
+   if (l > a_wid) {
+      l = a_wid;
+      DEBUG_YCONV   yLOG_value   ("l"         , l);
+   }
    /*---(walk string)--------------------*/
    for (i = 0; i < l; ++i) {
+      x_ch = b_out [i];
+      DEBUG_YCONV   yLOG_char    ("x_ch"      , x_ch);
+      /*---(actual sig)------------------*/
       if (strchr (a_charset, b_out [i]) != NULL) {
-         if (i < a_wid && x_sigs >= a_sigs)  b_out [i] = a_mask;
+         if (x_sigs >= a_sigs) {
+            DEBUG_YCONV   yLOG_note    ("found charset element, replace");
+            b_out [i] = a_mask;
+         } else {
+            DEBUG_YCONV   yLOG_note    ("found charset element, continue");
+         }
          ++x_sigs;
+         continue;
       }
-      if (i < a_wid && x_sigs >= a_sigs && strchr (a_dels, b_out [i]) != NULL)  b_out [i] = a_mask;
+      /*---(cover/delimiters)------------*/
+      if (strchr (a_cover  , b_out [i]) != NULL) {
+         if (x_sigs >= a_sigs) {
+            DEBUG_YCONV   yLOG_note    ("found a cover, replace");
+            b_out [i] = a_mask;
+         } else {
+            DEBUG_YCONV   yLOG_note    ("found a cover, continue");
+         }
+         continue;
+      }
    }
+   DEBUG_YCONV   yLOG_value   ("x_sigs"    , x_sigs);
    /*---(complete)-----------------------*/
+   DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return x_sigs;
 }
 

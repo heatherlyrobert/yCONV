@@ -45,7 +45,7 @@ static struct {
    char        u_english   [LEN_LABEL];   /* scientific notation  */
 } const S_scale [LEN_TITLE] = {
    /*---   pow   ---scale---------------------   --name--   -sci-   ----english---- */
-   { '-' ,   0 ,  1.0                          , "def"   , "----" , ""              },
+   { '?' ,   0 ,  1.0                          , "def"   , "----" , ""              },
    /*---   pow   ---scale---------------------   --name--   -sci-   ----english---- */
    { 'Y' , +24 ,  1000000000000000000000000.0  , "yotta" , "Ë+24" , "septillion"    },
    { 'Z' , +21 ,  1000000000000000000000.0     , "zetta" , "Ë+21" , "sextillion"    },

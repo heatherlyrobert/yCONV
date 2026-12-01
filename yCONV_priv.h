@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0o"
-#define     P_VERTXT    "fully reworked and unit-tested new interface on all except int, time, and main/quick"
+#define     P_VERNUM    "1.0p"
+#define     P_VERTXT    "big improvements by testing main interfaces, 1/2 way thru unit-testing"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -200,20 +200,21 @@ typedef     struct   tm           tTIME;
 #define     MAX_LLONG               9223372036854775807ULL
 #define     MAX_ULLONG              18446744073709551615ULL
 /*········´ ´···············types·´ ´·········································*/
-#define     TYPE_BIN    'b'
-#define     TYPE_OCT    'o'
-#define     TYPE_INT    'i'
-#define     TYPE_HEX    'x'
-#define     TYPE_MAYAN  ''
-#define     TYPE_MONGO  'z'
-#define     TYPE_ROMAN  'r'
-#define     TYPE_FLOAT  'f'
-#define     TYPE_SCI    'e'
-#define     TYPE_TIME   't'
-#define     TYPE_DATE   'd'
-#define     TYPE_FAIL   '°'
-#define     TYPE_BASES  "boxz"
-#define     TYPE_NORMS  "+-($"
+#define     TYPE_BIN      'b'
+#define     TYPE_OCT      'o'
+#define     TYPE_ULLONG   'u'
+#define     TYPE_HEX      'x'
+#define     TYPE_MAYAN    ''
+#define     TYPE_MONGO    'z'
+#define     TYPE_ROMAN    'r'
+#define     TYPE_INT      'i'
+#define     TYPE_FLOAT    'f'
+#define     TYPE_SCI      'e'
+#define     TYPE_TIME     't'
+#define     TYPE_DATE     'd'
+#define     TYPE_FAIL     '°'
+#define     TYPE_BASES    "ybouxz"
+#define     TYPE_NORMS    "+-($"
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -284,7 +285,7 @@ char        yconv__2sign            (char b_src [LEN_TITLE], char *r_sign);
 char        yconv_2base             (char a_src [LEN_HUND] , char a_charset [LEN_HUND], ullong *r_ullong);
 char        yconv_2bin              (char a_src [LEN_HUND] , ullong *r_ullong, double *r_double);
 char        yconv_2oct              (char a_src [LEN_DESC] , ullong *r_ullong, double *r_double);
-char        yconv_2int              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
+char        yconv_2ullong           (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 char        yconv_2hex              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 char        yconv_2mongo            (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 /*········´ ´············2special·´ ´·········································*/
@@ -307,17 +308,16 @@ char        yconv_2num              (char a_src [LEN_HUND] , double *r_double);
 /*===[[ yCONV_4str.c ]]=======================================================*/
 /*········´ ´············4support·´ ´·········································*/
 char        yconv__4values          (char a_type, ullong a_ullong, double a_double, char a_wid, char r_out [LEN_TITLE]);
-char        yconv__4prefix          (char a_type, char a_greek, char a_fmt, char r_prefix [LEN_SHORT]);
-char        yconv__4defense         (char a_type, char a_greek, ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char *r_cnt, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);
+char        yconv__4prefix          (char a_type, char a_fmt, char r_prefix [LEN_SHORT]);
+char        yconv__4defense         (char a_type, ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char *r_fmt, char *r_cnt, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);
 char        yconv__space_ints       (char a_every, char a_char, char b_out [LEN_HUND]);
 char        yconv__space_decs       (char a_every, char a_char, char b_out [LEN_HUND]);
-char        yconv_4sigs             (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND]);
 /*········´ ´··············4bases·´ ´·········································*/
 char        yconv_4base             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_spc, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char r_out [LEN_HUND]);
 char        yconv_4bool             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 char        yconv_4bin              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_HUND]);
 char        yconv_4oct              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_DESC]);
-char        yconv_4int              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
+char        yconv_4ullong           (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 char        yconv_4hex              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 char        yconv_4mongo            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´············4special·´ ´·········································*/
@@ -330,6 +330,7 @@ char        yconv_4sci              (ullong a_ullong, double a_double, char a_wi
 char        yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´·············4driver·´ ´·········································*/
 char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
+char        yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
 char*       yconv_4quick            (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_neg);
 /*········´ ´···············4full·´ ´·········································*/
 char        yconv__4validate        (char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_sig, char r_out [LEN_HUND], char *r_cnt, char *r_zer, char *r_neg, char *r_sig);
@@ -348,6 +349,7 @@ char        yconv_base2base         (char a_src  [LEN_HUND], char a_ofmt, char r
 
 
 /*===[[ yCONV_format.c ]]===========(·1)======================================*/
+char        yconv_sigs              (char a_charset [LEN_HUND], char a_cover [LEN_LABEL], char a_wid, char a_sigs, char a_mask, char b_out [LEN_HUND]);
 char        yconv_pad               (char a_src [LEN_ANY], char a_wide, char a_ali, char a_fil, char r_out [LEN_ANY]);
 /*········´ ´················DONE·´ ´·········································*/
 
