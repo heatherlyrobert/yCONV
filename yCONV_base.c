@@ -230,7 +230,7 @@ yconv_format_valid      (char a_scope, char a_fmt, char *r_range, char *r_type, 
     */
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
-   char       *x_valid     = "?··bB·oO·u·xX·zZ··rR·tTdD··if·IF·a$·s·c#·p·eE";
+   char       *x_valid     = "?··bB·oO·u·xX·zZ··rR·tTdD%··if·IF·a$·s·c#·p·eE";
    char       *x_bases     = "-sdfcfg:t#";
    char        x_range     =  '-';
    char        x_type      =  '°';
@@ -263,6 +263,7 @@ yconv_format_valid      (char a_scope, char a_fmt, char *r_range, char *r_type, 
    case  'x' : case  'X' :  x_type = 'x';  x_fmt = a_fmt;  break;
    case  'z' : case  'Z' :  x_type = 'z';  x_fmt = a_fmt;  break;
    case  'r' : case  'R' :  x_type = 'r';  x_fmt = a_fmt;  break;
+   case  '%' :              x_type = 't';  x_fmt = a_fmt;  break;
    case  't' : case  'T' :  x_type = 't';  x_fmt = a_fmt;  break;
    case  'd' : case  'D' :  x_type = 't';  x_fmt = a_fmt;  break;
    case  'i' : case  'I' :  x_type = 'f';  x_fmt = a_fmt;  break;

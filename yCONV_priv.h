@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0r"
-#define     P_VERTXT    "added yconv_shift for 8-shift day segments for use in data/time"
+#define     P_VERNUM    "1.0s"
+#define     P_VERTXT    "updated and unit-tested yconv_4time include through yconv_4main"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"

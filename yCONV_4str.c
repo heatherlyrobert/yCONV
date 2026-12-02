@@ -842,7 +842,8 @@ yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fm
    char        x_hrs       =    0;
    char        x_min       =    0;
    char        x_nshift    =    0;
-   char        t           [LEN_LABEL] = "";
+   char        x_name      [LEN_LABEL] = "";
+   char        t           [LEN_HUND]  = "";
    char       *x_shifts    = "gdmoauei";
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
@@ -861,40 +862,54 @@ yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fm
    x_time = localtime (&x_now);
    /*---(handle time/date formats)-------*/
    switch (a_fmt) {
-   case 'd': strftime (x_final, 50, "%Y-%b-%d", x_time);
-             x_final [5] = tolower (x_final [5]);
-             break;
-   case 't': strftime (x_final, 50, "%H:%M", x_time);
-             break;
-   case 'D': strftime (x_final, 50, "%Y-%b-%d %H:%M", x_time);
-             x_final [5] = tolower (x_final [5]);
-             break;
-   case 'T': strftime (x_final, LEN_HUND, "%Y.%m.%d.%H.%M.%S.%u.%W.%j", x_time);
-             sprintf (t, "%-2.2s", x_final + 11);
-             x_hrs = atoi (t);
-             sprintf (t, "%-2.2s", x_final + 14);
-             x_min = atoi (t);
-             rc = yconv_shift (x_hrs, x_min, &x_nshift, NULL, NULL, NULL, NULL);
-              sprintf  (t, ".%d", x_nshift);
-              ystrlcat (x_final, t, LEN_HUND);
-              strftime (t, LEN_LABEL, ".%u.%W.%j", x_time);
-              ystrlcat (x_final, t, LEN_HUND);
-             break;
-
+   case 'd':
+      strftime (x_final, 50, "%Y-%b-%d", x_time);
+      x_final [5] = tolower (x_final [5]);
+      break;
+   case 't':
+      strftime (x_final, 50, "%H:%M", x_time);
+      break;
+   case 'D':
+      strftime (x_final, 50, "%Y-%b-%d %H:%M", x_time);
+      x_final [5] = tolower (x_final [5]);
+      break;
+   case 'T': 
+   case '%':
+      strftime (x_final, LEN_HUND, "%Y.%m.%d.%H.%M.%S", x_time);
+      sprintf (t, "%-2.2s", x_final + 11);
+      x_hrs = atoi (t);
+      sprintf (t, "%-2.2s", x_final + 14);
+      x_min = atoi (t);
+      rc = yconv_shift (x_hrs, x_min, &x_nshift, NULL, x_name, NULL, NULL);
+      sprintf  (t, ".%d", x_nshift);
+      ystrlcat (x_final, t, LEN_HUND);
+      strftime (t, LEN_LABEL, ".%u.%W.%j", x_time);
+      ystrlcat (x_final, t, LEN_HUND);
+      if (a_fmt == 'T')  break;
+      strftime (t, LEN_HUND, " § %Y %b %d (%a) %H:%M", x_time);
+      t [ 8] = tolower (t [ 8]);
+      t [16] = tolower (t [16]);
+      ystrlcat (x_final, t, LEN_HUND);
+      sprintf  (t, " (%s) ", x_name);
+      ystrlcat (x_final, t, LEN_HUND);
+      strftime (t, LEN_HUND, "%W woy, %j doy §", x_time);
+      ystrlcat (x_final, t, LEN_HUND);
+      break;
    }
-   /*---(create)---------------*/
+   DEBUG_YCONV   yLOG_info    ("x_final"   , x_final);
+   /*---(check length)---------*/
    x_len = strlen (x_final);
-   DEBUG_YCONV   yLOG_sint    (a_wid);
-   DEBUG_YCONV   yLOG_sint    (x_len);
+   DEBUG_YCONV   yLOG_value   ("x_wid"     , a_wid);
+   DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
    --rce;  if (x_len > a_wid) {
       yconv__error (a_wid, "#p/max", r_out);
-      DEBUG_YCONV   yLOG_snote   ("too long");
-      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
+   /*---(save-back)----------------------*/
    ystrlcpy  (r_out, x_final, a_wid);
    /*---(complete)-----------------------*/
-   DEBUG_YCONV   yLOG_sexit   (__FUNCTION__);
+   DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
