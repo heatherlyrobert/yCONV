@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0p"
-#define     P_VERTXT    "big improvements by testing main interfaces, 1/2 way thru unit-testing"
+#define     P_VERNUM    "1.0q"
+#define     P_VERTXT    "added yconv_2main unit-testing to each base unit-test"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
