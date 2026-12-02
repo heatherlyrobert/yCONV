@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0q"
-#define     P_VERTXT    "added yconv_2main unit-testing to each base unit-test"
+#define     P_VERNUM    "1.0r"
+#define     P_VERTXT    "added yconv_shift for 8-shift day segments for use in data/time"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -256,6 +256,8 @@ char        yconv__uoms             (char a_dir, char a_uom, double *b_value, ch
 char        yconv_uoms              (char a_uom, char *r_pow, double *r_scale, char r_name [LEN_TERSE], char r_sci [LEN_SHORT], char r_english [LEN_LABEL]);
 char        yconv_2uom              (char a_uom, double *b_value);
 char        yconv_4uom              (char a_uom, double *b_value);
+/*········´ ´···············shift·´ ´·········································*/
+char        yconv_shift             (char a_hrs, int a_min, char *r_nshift, char *r_cshift, char r_name [LEN_LABEL], char r_range [LEN_TERSE], char r_detail [LEN_LABEL]);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -321,13 +323,13 @@ char        yconv_4ullong           (ullong a_ullong, double a_double, char a_wi
 char        yconv_4hex              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 char        yconv_4mongo            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´············4special·´ ´·········································*/
-char        yconv_4roman            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
+char        yconv_4roman            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char r_out [LEN_TITLE]);
+char        yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char r_out [LEN_HUND]);
 /*········´ ´··············4reals·´ ´·········································*/
 char        yconv__4divide          (double a_source, char a_wid, char a_cnt, char a_uom, char *r_sign, llong *r_int, llong *r_dec, llong *r_exp, char r_unit [LEN_SHORT], char r_out [LEN_TITLE]);
 char        yconv_4float            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_TITLE]);
 char        yconv_4comma            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_TITLE]);
 char        yconv_4sci              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
-char        yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´·············4driver·´ ´·········································*/
 char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
 char        yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);

@@ -68,7 +68,7 @@
 
 
 
-/*===[[ yCONV_base.c ]]=============(·4)======================================*/
+/*===[[ yCONV_base.c ]]=============(10)======================================*/
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yCONV_version           (void);
 /*········´ ´················type·´ ´·········································*/
@@ -87,11 +87,13 @@ char        yconv_all_valid         (char a_scope, char a_wid, char a_ali, char 
 
 
 
-/*===[[ yCONV_units.c ]]============(·3)======================================*/
+/*===[[ yCONV_uom.c ]]==============(·4)======================================*/
 /*········´ ´··············public·´ ´·········································*/
 char        yconv_uoms              (char a_uom, char *r_pow, double *r_scale, char r_name [LEN_TERSE], char r_sci [LEN_SHORT], char r_english [LEN_LABEL]);
 char        yconv_2uom              (char a_uom, double *b_value);
 char        yconv_4uom              (char a_uom, double *b_value);
+/*········´ ´···············shift·´ ´·········································*/
+char        yconv_shift             (char a_hrs, int a_min, char *r_nshift, char *r_cshift, char r_name [LEN_LABEL], char r_range [LEN_TERSE], char r_detail [LEN_LABEL]);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -145,8 +147,8 @@ char        yconv_4ullong           (ullong a_ullong, double a_double, char a_wi
 char        yconv_4hex              (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 char        yconv_4mongo            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
 /*········´ ´············4special·´ ´·········································*/
-char        yconv_4roman            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
-char        yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE]);
+char        yconv_4roman            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char r_out [LEN_TITLE]);
+char        yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char r_out [LEN_HUND]);
 /*········´ ´··············4reals·´ ´·········································*/
 char        yconv_4float            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_TITLE]);
 char        yconv_4comma            (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_TITLE]);

@@ -730,7 +730,7 @@ yconv_4mongo         (ullong a_ullong, double a_double, char a_wid, char a_fmt, 
 static void      o___4SPECIAL________________o (void) {;}
 
 char
-yconv_4roman         (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE])
+yconv_4roman         (ullong a_ullong, double a_double, char a_wid, char a_fmt, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -743,7 +743,7 @@ yconv_4roman         (ullong a_ullong, double a_double, char a_wid, char a_fmt, 
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yconv__4defense  (TYPE_ROMAN , a_ullong, a_double, a_wid, a_fmt, a_cnt, '?'  , &x_fmt, NULL  , NULL    , r_out);
+   rc = yconv__4defense  (TYPE_ROMAN , a_ullong, a_double, a_wid, a_fmt, '0', '?'  , &x_fmt, NULL  , NULL    , r_out);
    DEBUG_YCONV   yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
@@ -819,56 +819,47 @@ yconv_4roman         (ullong a_ullong, double a_double, char a_wid, char a_fmt, 
  *   ú'2245.07.04.12.00.00.5.26.185.3/noon    2245 jul 07 12:00:00 th, 26woy
  *
  *   123456789-123456789-123456789-123456789-123456789-123456789-123456789-123456789-
- *   2245.07.04.5.12.00.00.3.26.185 § 2245 jul 07 (th) 12:00 (noon), 26woy, 185doy §
+ *   2245.07.04.12.00.00.3.5.26.185 § 2245 jul 07 (th) 12:00 (noon), 26woy, 185doy §
+ *   year mo dy hr mn se f w wy doy
+ *
  *
  *   2245.07.04.12.00.00.5.26.185.3o
  *   45.07.04.12.00.00.5.26.185
  *
  */
 
-char         /*-> format times into strings ---------------[ petal  [ 2f---- ]*/
-yconv_4time          (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char r_out [LEN_TITLE])
+char
+yconv_4time             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char r_out [LEN_HUND])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;               /* return code for errors    */
+   char        rc          =    0;
    int         x_len       =    0;
-   int         x_int       =    0;
-   char        x_final     [200] = "";
+   char        x_final     [LEN_HUND]  = "";
    int         i           =    0;
    long        x_now       = 0;
    tTIME      *x_time      = NULL;
    char        x_hrs       =    0;
    char        x_min       =    0;
-   char        x_shift     =    0;
-   char        t           [LEN_TERSE] = "";
+   char        x_nshift    =    0;
+   char        t           [LEN_LABEL] = "";
    char       *x_shifts    = "gdmoauei";
    /*---(header)-------------------------*/
-   DEBUG_YCONV   yLOG_senter  (__FUNCTION__);
-   /*---(defence)------------------------*/
-   DEBUG_YCONV   yLOG_spoint  (r_out);
-   --rce;  if (r_out == NULL) {
-      DEBUG_YCONV   yLOG_snote   ("r_out null");
-      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
+   DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   rc = yconv__4defense  (TYPE_TIME  , a_ullong, a_double, a_wid, a_fmt, '0', '?'  , NULL, NULL, NULL, r_out);
+   DEBUG_YCONV   yLOG_value   ("defense"   , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   ystrlcpy (r_out, YSTR_EMPTY, a_wid);
-   DEBUG_YCONV   yLOG_schar   (a_fmt);
-   --rce;  if (strchr ("tTdD", a_fmt) == NULL) {
-      yconv__error (a_wid, "#p/fmt", r_out);
-      DEBUG_YCONV   yLOG_snote   ("format invalid");
-      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YCONV   yLOG_sint    (a_double);
-   --rce;  if (a_double < 0) {
-      yconv__error (a_wid, "#p/neg", r_out);
-      DEBUG_YCONV   yLOG_snote   ("epoch number negative");
-      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(handle time/date formats)-------*/
-   x_now  = (long) a_double;
+   /*---(prepare)------------------------*/
+   if (a_ullong > 0)  x_now = (long) a_ullong;
+   else               x_now = (long) a_double;
+   DEBUG_YCONV   yLOG_value   ("x_now"     , x_now);
+   /*---(turn into time)-----------------*/
    x_time = localtime (&x_now);
+   /*---(handle time/date formats)-------*/
    switch (a_fmt) {
    case 'd': strftime (x_final, 50, "%Y-%b-%d", x_time);
              x_final [5] = tolower (x_final [5]);
@@ -878,47 +869,16 @@ yconv_4time          (ullong a_ullong, double a_double, char a_wid, char a_fmt, 
    case 'D': strftime (x_final, 50, "%Y-%b-%d %H:%M", x_time);
              x_final [5] = tolower (x_final [5]);
              break;
-   case 'T': strftime (x_final, 50, "%Y.%m.%d.%H.%M.%S.%u.%W.%j", x_time);
+   case 'T': strftime (x_final, LEN_HUND, "%Y.%m.%d.%H.%M.%S.%u.%W.%j", x_time);
              sprintf (t, "%-2.2s", x_final + 11);
              x_hrs = atoi (t);
              sprintf (t, "%-2.2s", x_final + 14);
              x_min = atoi (t);
-             switch (x_hrs) {
-             case 23 : case  0 :
-                x_shift = 7;  break;
-             case  1 :
-                if (x_min < 30) x_shift = 7;  else x_shift = 0;  break;
-             case  2 : case  3 :
-                x_shift = 0;  break;
-             case  4 :
-                if (x_min < 30) x_shift = 0;  else x_shift = 1;  break;
-             case  5 : case  6 :
-                x_shift = 1;  break;
-             case  7 :
-                if (x_min < 30) x_shift = 1;  else x_shift = 2;  break;
-             case  8 : case  9 :
-                x_shift = 2;  break;
-             case 10 :
-                if (x_min < 30) x_shift = 2;  else x_shift = 3;  break;
-             case 11 : case 12 :
-                x_shift = 3;  break;
-             case 13 :
-                if (x_min < 30) x_shift = 3;  else x_shift = 4;  break;
-             case 14 : case 15 :
-                x_shift = 4;  break;
-             case 16 :
-                if (x_min < 30) x_shift = 4;  else x_shift = 5;  break;
-             case 17 : case 18 :
-                x_shift = 5;  break;
-             case 19 :
-                if (x_min < 30) x_shift = 5;  else x_shift = 6;  break;
-             case 20 : case 21 :
-                x_shift = 6;  break;
-             case 22 :
-                if (x_min < 30) x_shift = 6;  else x_shift = 7;  break;
-             }
-             sprintf (t, ".%d%c", x_shift, x_shifts [x_shift]);
-             strcat  (x_final, t);
+             rc = yconv_shift (x_hrs, x_min, &x_nshift, NULL, NULL, NULL, NULL);
+              sprintf  (t, ".%d", x_nshift);
+              ystrlcat (x_final, t, LEN_HUND);
+              strftime (t, LEN_LABEL, ".%u.%W.%j", x_time);
+              ystrlcat (x_final, t, LEN_HUND);
              break;
 
    }
@@ -1281,11 +1241,11 @@ yconv_4main          (ullong a_ullong, double a_double, char a_wid, char a_fmt, 
       break;
    case 'r' :
       DEBUG_YCONV   yLOG_note    ("selected roman numerals");
-      rc = yconv_4roman  (a_ullong, a_double, a_wid, x_fmt, a_cnt, r_out);
+      rc = yconv_4roman  (a_ullong, a_double, a_wid, x_fmt, r_out);
       break;
    case 't' :
       DEBUG_YCONV   yLOG_note    ("selected time/date");
-      rc = yconv_4time   (a_ullong, a_double, a_wid, x_fmt, a_cnt, r_out);
+      rc = yconv_4time   (a_ullong, a_double, a_wid, x_fmt, r_out);
       break;
    case 'f' :
       DEBUG_YCONV   yLOG_note    ("selected float");

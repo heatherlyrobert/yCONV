@@ -131,3 +131,90 @@ char yconv_4uom   (char a_uom, double *b_value)   { return yconv__uoms ('<', a_u
 
 
 
+/*====================------------------------------------====================*/
+/*===----                        shift data                            ----===*/
+/*====================------------------------------------====================*/
+static void      o___SHIFTS__________________o (void) {;}
+
+char
+yconv_shift             (char a_hrs, int a_min, char *r_nshift, char *r_cshift, char r_name [LEN_LABEL], char r_range [LEN_TERSE], char r_detail [LEN_LABEL])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        x_nshift    =   -1;
+   char        x_cshift    =  '-';
+   char        x_name      [LEN_LABEL] = "";
+   char        x_range     [LEN_TERSE] = "";
+   char        x_detail    [LEN_LABEL] = "";
+   /*---(default)------------------------*/
+   if (r_nshift  != NULL)  *r_nshift =   0;
+   if (r_cshift  != NULL)  *r_cshift = '-';
+   if (r_name    != NULL)  strcpy (r_name  , "");
+   if (r_range   != NULL)  strcpy (r_range , "");
+   if (r_detail  != NULL)  strcpy (r_detail, "");
+   /*---(header)-------------------------*/
+   DEBUG_YCONV   yLOG_senter  (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_YCONV   yLOG_sint    (a_hrs);
+   --rce;  if (a_hrs < 0 || a_hrs >= 24) {
+      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_sint    (a_min);
+   --rce;  if (a_min < 0 || a_min >= 60) {
+      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(assign nshift)------------------*/
+   switch (a_hrs) {
+   case 23 : case  0 : x_nshift = 7;  break;
+   case  1 :           if (a_min < 30) x_nshift = 7;  else x_nshift = 0;  break;
+   case  2 : case  3 : x_nshift = 0;  break;
+   case  4 :           if (a_min < 30) x_nshift = 0;  else x_nshift = 1;  break;
+   case  5 : case  6 : x_nshift = 1;  break;
+   case  7 :           if (a_min < 30) x_nshift = 1;  else x_nshift = 2;  break;
+   case  8 : case  9 : x_nshift = 2;  break;
+   case 10 :           if (a_min < 30) x_nshift = 2;  else x_nshift = 3;  break;
+   case 11 : case 12 : x_nshift = 3;  break;
+   case 13 :           if (a_min < 30) x_nshift = 3;  else x_nshift = 4;  break;
+   case 14 : case 15 : x_nshift = 4;  break;
+   case 16 :           if (a_min < 30) x_nshift = 4;  else x_nshift = 5;  break;
+   case 17 : case 18 : x_nshift = 5;  break;
+   case 19 :           if (a_min < 30) x_nshift = 5;  else x_nshift = 6;  break;
+   case 20 : case 21 : x_nshift = 6;  break;
+   case 22 :           if (a_min < 30) x_nshift = 6;  else x_nshift = 7;  break;
+   }
+   DEBUG_YCONV   yLOG_sint    (x_nshift);
+   if (x_nshift < 0) {
+      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(assign cshift)------------------*/
+   switch (x_nshift) {
+   case 7 :  x_cshift = 'i';  strcpy (x_name, "midnight" );  strcpy (x_range, "23-01");  strcpy (x_detail, "22:30 to 01:29");  break;
+   case 0 :  x_cshift = 'g';  strcpy (x_name, "graveyard");  strcpy (x_range, "02-04");  strcpy (x_detail, "01:30 to 04:29");  break;
+   case 1 :  x_cshift = 'd';  strcpy (x_name, "dawn"     );  strcpy (x_range, "05-07");  strcpy (x_detail, "04:30 to 07:29");  break;
+   case 2 :  x_cshift = 'm';  strcpy (x_name, "morning"  );  strcpy (x_range, "08-10");  strcpy (x_detail, "07:30 to 10:29");  break;
+   case 3 :  x_cshift = 'o';  strcpy (x_name, "midday"   );  strcpy (x_range, "11-13");  strcpy (x_detail, "10:30 to 13:29");  break;
+   case 4 :  x_cshift = 'a';  strcpy (x_name, "afternoon");  strcpy (x_range, "14-16");  strcpy (x_detail, "13:30 to 16:29");  break;
+   case 5 :  x_cshift = 'u';  strcpy (x_name, "dusk"     );  strcpy (x_range, "17-19");  strcpy (x_detail, "16:30 to 19:29");  break;
+   case 6 :  x_cshift = 'e';  strcpy (x_name, "evening"  );  strcpy (x_range, "20-22");  strcpy (x_detail, "19:30 to 22:29");  break;
+   }
+   DEBUG_YCONV   yLOG_schar   (x_cshift);
+   if (x_cshift == '-') {
+      DEBUG_YCONV   yLOG_sexitr  (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(save-back)----------------------*/
+   if (r_nshift  != NULL)  *r_nshift = x_nshift;
+   if (r_cshift  != NULL)  *r_cshift = x_cshift;
+   if (r_name    != NULL)  ystrlcpy (r_name  , x_name  , LEN_LABEL);
+   if (r_range   != NULL)  ystrlcpy (r_range , x_range , LEN_TERSE);
+   if (r_detail  != NULL)  ystrlcpy (r_detail, x_detail, LEN_LABEL);
+   /*---(header)-------------------------*/
+   DEBUG_YCONV   yLOG_sexit   (__FUNCTION__);
+   return 0;
+}
+
+
+
