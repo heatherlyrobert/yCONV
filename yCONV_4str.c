@@ -1280,31 +1280,6 @@ yconv_4main          (ullong a_ullong, double a_double, char a_wid, char a_fmt, 
    return rc;
 }
 
-/*>                                                                                    <* 
- *>    uchar       d_algn;       /+ alignment code                                +/   <* 
- *>    uchar       d_form;       /+ formatting/filler style                       +/   <* 
- *>    uchar       d_decs;       /+ number of decimals to be shown                +/   <* 
- *>    uchar       d_unit;       /+ units for conversion                          +/   <* 
- *>    uchar       d_fill;       /+ filler for empty spaces                       +/   <* 
- *>    uchar       d_zero;       /+ empty/zero replacement                        +/   <* 
- *>    uchar       d_sigs;       /+ significant digits                            +/   <* 
- *>                                                                                    <*/
-
-/* d_zero
- * case 'U'  : a_abbr = '-';  break;
- * case 'q'  : a_abbr = '?';  break;
- * case '-'  : a_abbr = '-';  break;
- * case '´'  : a_abbr = '´';  break;
- *
- *  zero should handle both zero and negative display
- *
- *  -  all normal
- *  z  show zero as '´', in all number formats
- *  n  show negative as '<'
- *  b  both neg and zer are replaces with symbols
- *
- */
-
 char
 yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND])
 {
@@ -1378,6 +1353,15 @@ yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_al
    return 0;
 }
 
+char*
+yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND])
+{
+   char        rc          =    0;
+   static char x_out       [LEN_HUND]  = "";
+   rc = yconv_4fullsome (a_ullong, a_double, a_wid, a_ali, a_fmt, a_cnt, a_uom, a_fil, a_clr, a_sig, r_out);
+   if (rc < 0)  return rc;
+   return x_out;
+}
 
 char*
 yconv_4quick             (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_neg)

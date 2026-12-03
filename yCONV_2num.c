@@ -698,6 +698,168 @@ yconv_2roman              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_d
    return c;
 }
 
+char
+yconv__2month             (char a_str [LEN_SHORT], char r_out [LEN_SHORT])
+{
+   char        rce         =  -10;
+   --rce;  if (a_str == NULL)  return rce;
+   --rce;  if (r_out == NULL)  return rce;
+   --rce; if (strcmp (a_str, "jan") == 0)  ystrlcpy (r_out, "01", LEN_SHORT);
+   else if   (strcmp (a_str, "feb") == 0)  ystrlcpy (r_out, "02", LEN_SHORT);
+   else if   (strcmp (a_str, "mar") == 0)  ystrlcpy (r_out, "03", LEN_SHORT);
+   else if   (strcmp (a_str, "apr") == 0)  ystrlcpy (r_out, "04", LEN_SHORT);
+   else if   (strcmp (a_str, "may") == 0)  ystrlcpy (r_out, "05", LEN_SHORT);
+   else if   (strcmp (a_str, "jun") == 0)  ystrlcpy (r_out, "06", LEN_SHORT);
+   else if   (strcmp (a_str, "jul") == 0)  ystrlcpy (r_out, "07", LEN_SHORT);
+   else if   (strcmp (a_str, "aug") == 0)  ystrlcpy (r_out, "08", LEN_SHORT);
+   else if   (strcmp (a_str, "sep") == 0)  ystrlcpy (r_out, "09", LEN_SHORT);
+   else if   (strcmp (a_str, "oct") == 0)  ystrlcpy (r_out, "10", LEN_SHORT);
+   else if   (strcmp (a_str, "nov") == 0)  ystrlcpy (r_out, "11", LEN_SHORT);
+   else if   (strcmp (a_str, "dec") == 0)  ystrlcpy (r_out, "12", LEN_SHORT);
+   else return rce;
+   return 0;
+}
+
+char
+yconv_2time             (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double)
+{
+   /*---(locals)-----------+-----------+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   ullong      x_ullong    =    0;
+   long        x_now       =    0;
+   tTIME       x_broke;
+   char        x_src       [LEN_TITLE] = "";
+   char        l           =    0;
+   char        y           [LEN_SHORT] = "";
+   char        o           [LEN_SHORT] = "";
+   char        d           [LEN_SHORT] = "";
+   char        h           [LEN_SHORT] = "";
+   char        m           [LEN_SHORT] = "";
+   char        s           [LEN_SHORT] = "";
+   int         x_yrs       =    0;
+   char        x_mos, x_dys, x_hrs, x_min, x_sec;
+   /*---(header)-------------------------*/
+   DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   if (a_src != NULL)  ystrlcpy (x_src, a_src, LEN_TITLE);
+   /*---(defense)------------------------*/
+   rc = yconv__2defense (x_src, r_ullong, r_double,  1 , 0,  0 , &l, NULL);
+   DEBUG_YCONV   yLOG_value   ("defense"   , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(quick format validation)--------*/
+   DEBUG_YCONV   yLOG_value   ("l"         , l);
+   --rce;  if (l <= 19) {
+      DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
+      return rce;
+   }
+   DEBUG_YCONV   yLOG_info    ("x_src"     , x_src);
+   --rce;  if (x_src [4] != '.' || x_src [7] != '.' || x_src [10] != '.' || x_src [13] != '.' || x_src [16] != '.') {
+      DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
+      return rce;
+   }
+   /*---(check date)---------------------*/
+   /*  2245.07.04.12.00.00.3.5.26.185 */
+   sprintf (y, "%4.4s", x_src);
+   DEBUG_YCONV   yLOG_info    ("y"         , y);
+   sprintf (o, "%2.2s", x_src + 5);
+   DEBUG_YCONV   yLOG_info    ("o"         , o);
+   sprintf (d, "%2.2s", x_src + 8);
+   DEBUG_YCONV   yLOG_info    ("d"         , d);
+   sprintf (h, "%2.2s", x_src + 11);
+   DEBUG_YCONV   yLOG_info    ("h"         , h);
+   sprintf (m, "%2.2s", x_src + 14);
+   DEBUG_YCONV   yLOG_info    ("m"         , m);
+   sprintf (s, "%2.2s", x_src + 17);
+   DEBUG_YCONV   yLOG_info    ("s"         , s);
+   /*---(years)--------------------------*/
+   x_yrs = atoi (y) - 1900;   /* years since 1900, not absolute  */
+   DEBUG_YCONV   yLOG_value   ("x_yrs"     , x_yrs);
+   --rce;  if (x_yrs == 0 && strcmp (y, "0000") != 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --rce;  if (x_yrs < 0 || x_yrs > 9999) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(months)-------------------------*/
+   x_mos = atoi (o);          /* months are held as 0-11, not 1-12  */
+   DEBUG_YCONV   yLOG_value   ("x_mos"     , x_mos);
+   --rce;  if (x_mos == 0 && strcmp (o, "00") != 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --rce;  if (x_mos < 1 || x_mos > 12) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --x_mos;
+   /*---(days)---------------------------*/
+   x_dys = atoi (d);        /* days are held as 1-31                */
+   DEBUG_YCONV   yLOG_value   ("x_dys"     , x_dys);
+   --rce;  if (x_dys == 0 && strcmp (d, "00") != 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --rce;  if (x_dys < 1 || x_dys > 31) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(hours)--------------------------*/
+   x_hrs = atoi (h);         /* held in military 0-23               */
+   DEBUG_YCONV   yLOG_value   ("x_hrs"     , x_hrs);
+   --rce;  if (x_hrs == 0 && strcmp (h, "00") != 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --rce;  if (x_hrs < 0 || x_hrs > 23) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(minutes)------------------------*/
+   x_min = atoi (m);
+   DEBUG_YCONV   yLOG_value   ("x_min"     , x_min);
+   --rce;  if (x_min == 0 && strcmp (m, "00") != 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --rce;  if (x_min < 0 || x_min > 59) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(hours)--------------------------*/
+   x_sec = atoi (s);
+   DEBUG_YCONV   yLOG_value   ("x_sec"     , x_sec);
+   --rce;  if (x_sec == 0 && strcmp (s, "00") != 0) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   --rce;  if (x_sec < 0 || x_sec > 59) {
+      DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(load broke)---------------------*/
+   x_broke.tm_year  = x_yrs;
+   x_broke.tm_mon   = x_mos;
+   x_broke.tm_mday  = x_dys;
+   x_broke.tm_hour  = x_hrs;
+   x_broke.tm_min   = x_min;
+   x_broke.tm_sec   = x_sec;
+   x_broke.tm_isdst = -1;
+   /*---(break it down)------------------*/
+   x_ullong = mktime (&x_broke);
+   /*---(save-back)----------------------*/
+   if (r_ullong != NULL)  *r_ullong = x_ullong;
+   if (r_double != NULL)  *r_double = (double) x_ullong;
+   /*---(complete)-----------------------*/
+   DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
+   return 0;
+}
+
 
 
 /*====================------------------------------------====================*/
@@ -1144,6 +1306,12 @@ yconv__2type            (char a_src [LEN_HUND], char *r_range)
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return TYPE_FAIL;
    }
+   /*---(time/date, catch first)---------*/
+   if (l >= 30 && a_src [4] == '.' && a_src [7] == '.' && a_src [10] == '.' && a_src [13] == '.' && a_src [16] == '.') {
+      if (r_range != NULL)  *r_range = 'u';
+      DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
+      return TYPE_TIME;
+   }
    /*---(ullong)-------------------------*/
    if (a_src [l -1] == 'u' && strchr (YSTR_NUMBER, a_src [0]) != NULL) {
       DEBUG_YCONV   yLOG_note    ("ullong suffix");
@@ -1323,6 +1491,10 @@ yconv_2main               (char a_src [LEN_HUND] , char *r_type, ullong *r_ullon
    case TYPE_ROMAN :
       DEBUG_YCONV   yLOG_note    ("roman");
       rc = yconv_2roman  (a_src, r_ullong, r_double);
+      break;
+   case TYPE_TIME  :
+      DEBUG_YCONV   yLOG_note    ("time");
+      rc = yconv_2time   (a_src, r_ullong, r_double);
       break;
    case TYPE_FLOAT :
       DEBUG_YCONV   yLOG_note    ("float");

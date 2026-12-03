@@ -85,7 +85,7 @@ ystrldisp                (char a_txt [LEN_HUND], char a_len, char a_out [LEN_ANY
 }
 
 char
-yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil, char b_out [LEN_ANY])
+yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -105,11 +105,11 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    /*---(header)-------------------------*/
    DEBUG_YCONV   yLOG_enter   (__FUNCTION__);
    /*---(default)------------------------*/
-   if (b_out  != NULL)   strcpy (b_out, "");
+   if (r_out  != NULL)   strcpy (r_out, "");
    /*---(defence)------------------------*/
-   DEBUG_YCONV   yLOG_point   ("b_out"     , b_out);
-   --rce;  if (b_out == NULL) {
-      DEBUG_YCONV   yLOG_note    ("b_out null");
+   DEBUG_YCONV   yLOG_point   ("r_out"     , r_out);
+   --rce;  if (r_out == NULL) {
+      DEBUG_YCONV   yLOG_note    ("r_out null");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -121,7 +121,7 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    }
    DEBUG_YCONV   yLOG_point   ("a_src"     , a_src);
    --rce;  if (a_src == NULL) {
-      yconv__error (a_wid, "#p/src", b_out);
+      yconv__error (a_wid, "#p/src", r_out);
       DEBUG_YCONV   yLOG_note    ("a_src null");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -129,20 +129,20 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    DEBUG_YCONV   yLOG_info    ("a_src"     , a_src);
    DEBUG_YCONV   yLOG_char    ("a_fil"     , a_fil);
    rce;  if (yconv_filler_valid (a_fil) < 0) {
-      yconv__error (a_wid, "#p/fil", b_out);
+      yconv__error (a_wid, "#p/fil", r_out);
       DEBUG_YCONV   yLOG_note    ("a_fil illegal");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    DEBUG_YCONV   yLOG_char    ("a_ali"     , a_ali);
    --rce;  if (yconv_align_valid (a_ali) < 0) {
-      yconv__error (a_wid, "#p/ali", b_out);
+      yconv__error (a_wid, "#p/ali", r_out);
       DEBUG_YCONV   yLOG_note    ("a_ali illegal");
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(create blank)-------------------*/
-   ystrlcpy (b_out, YSTR_EMPTY, a_wid);
+   ystrlcpy (r_out, YSTR_EMPTY, a_wid);
    /*---(prepare)------------------------*/
    if (a_ali == '?')  a_ali = '<';
    x_len  = strlen (a_src);
@@ -150,8 +150,8 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    /*---(shortcut for exact size)--------*/
    if (x_len == a_wid) {
       DEBUG_YCONV   yLOG_note    ("x_len == a_wid, just copy");
-      sprintf (b_out, "%-*.*s", a_wid, a_wid, a_src);
-      yLOG_info    ("b_out"     , b_out);
+      sprintf (r_out, "%-*.*s", a_wid, a_wid, a_src);
+      yLOG_info    ("r_out"     , r_out);
       DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
       return 0;
    }
@@ -163,22 +163,22 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
          DEBUG_YCONV   yLOG_note    ("right side trunc");
          x_adj  = a_wid - 1;
          x_off  = 0;
-         sprintf (b_out, "%-*.*s>", x_adj, x_adj, a_src + x_off);
+         sprintf (r_out, "%-*.*s>", x_adj, x_adj, a_src + x_off);
          break;
       case '|' : case '^' :
          DEBUG_YCONV   yLOG_note    ("both side trunc");
          x_adj  = a_wid - 2;
          x_off  = x_len - a_wid - ((x_len - a_wid) / 2) + 1;
-         sprintf (b_out, "<%-*.*s>", x_adj, x_adj, a_src + x_off);
+         sprintf (r_out, "<%-*.*s>", x_adj, x_adj, a_src + x_off);
          break;
       case '>' : case ']' : case '}' : case '\'' :
          DEBUG_YCONV   yLOG_note    ("left side trunc");
          x_adj  = a_wid - 1;
          x_off  = x_len - a_wid + 1;
-         sprintf (b_out, "<%-*.*s", x_adj, x_adj, a_src + x_off);
+         sprintf (r_out, "<%-*.*s", x_adj, x_adj, a_src + x_off);
          break;
       }
-      DEBUG_YCONV   yLOG_info    ("b_out"     , b_out);
+      DEBUG_YCONV   yLOG_info    ("r_out"     , r_out);
       DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
       return 0;
    }
@@ -290,35 +290,34 @@ yconv_pad             (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil,
    x_len = strlen (x_final);
    DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
    --rce;  if (x_len > a_wid) {
-      yconv__error (a_wid, "#p/pad", b_out);
+      yconv__error (a_wid, "#p/pad", r_out);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(save-back)----------------------*/
-   ystrlcpy (b_out, x_final, a_wid + 1);
+   ystrlcpy (r_out, x_final, a_wid + 1);
    /*---(complete)-----------------------*/
    DEBUG_YCONV   yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
 char
-ystrlpadn                (int   a_src, char a_out [LEN_ANY], char a_fil, char a_ali, int a_max)
+yconv_padn              (int a_src, char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY])
 {
    char        t           [LEN_LABEL] = "";
    sprintf (t, "%d", a_src);
-   return ystrlpad (t, a_out, a_fil, a_ali, a_max);
+   return yconv_pad (t, a_wid, a_ali, a_fil, r_out);
 }
 
 char*
-ystrlpadquick           (char a_src [LEN_ANY], char a_ali, char a_fil, int a_max)
+yconv_padn_quick        (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil)
 {
    static char x_print     [LEN_HUND]  = "";
-   if      (a_src [0] == '\0')  ystrlpad ("´"     , x_print, a_fil, a_ali, a_max);
-   else if (a_src != NULL)      ystrlpad (a_src   , x_print, a_fil, a_ali, a_max);
-   else                         ystrlpad ("(null)", x_print, a_fil, a_ali, a_max);
+   if      (a_src [0] == '\0')  ystrlpad ("´"     , a_wid, a_ali, a_fil, x_print);
+   else if (a_src != NULL)      ystrlpad (a_src   , a_wid, a_ali, a_fil, x_print);
+   else                         ystrlpad ("(null)", a_wid, a_ali, a_fil, x_print);
    return x_print;
 }
-
 
 char
 yconv__space_ints        (char a_every, char a_char, char b_out [LEN_HUND])

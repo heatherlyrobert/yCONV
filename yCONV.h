@@ -125,6 +125,7 @@ char        yconv_2hex              (char a_src [LEN_TITLE], ullong *r_ullong, d
 char        yconv_2mongo            (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 /*········´ ´············2special·´ ´·········································*/
 char        yconv_2roman            (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
+char        yconv_2time             (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 /*········´ ´··············2reals·´ ´·········································*/
 char        yconv_2float            (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 char        yconv_2comma            (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
@@ -156,7 +157,7 @@ char        yconv_4sci              (ullong a_ullong, double a_double, char a_wi
 /*········´ ´·············4driver·´ ´·········································*/
 char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
 char        yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
-char*       yconv_4quick            (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_neg);
+char*       yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
 /*········´ ´················DONE·´ ´·········································*/
 
 

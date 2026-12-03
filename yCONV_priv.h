@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0s"
-#define     P_VERTXT    "updated and unit-tested yconv_4time include through yconv_4main"
+#define     P_VERNUM    "1.0t"
+#define     P_VERTXT    "added yconv_2time to make timestamps back into epoch values (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -292,6 +292,8 @@ char        yconv_2hex              (char a_src [LEN_TITLE], ullong *r_ullong, d
 char        yconv_2mongo            (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 /*········´ ´············2special·´ ´·········································*/
 char        yconv_2roman            (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
+char        yconv__2time            (long a_epoch, char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
+char        yconv_2time             (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
 /*········´ ´··············2reals·´ ´·········································*/
 char        yconv__2divide          (char a_src [LEN_TITLE], char r_int [LEN_TITLE], char r_dec [LEN_TITLE], char r_exp [LEN_TITLE]);
 char        yconv__2part            (char a_part, char a_src [LEN_TITLE], llong *r_llong);
@@ -333,7 +335,7 @@ char        yconv_4sci              (ullong a_ullong, double a_double, char a_wi
 /*········´ ´·············4driver·´ ´·········································*/
 char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
 char        yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
-char*       yconv_4quick            (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_neg);
+char*       yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
 /*········´ ´···············4full·´ ´·········································*/
 char        yconv__4validate        (char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_sig, char r_out [LEN_HUND], char *r_cnt, char *r_zer, char *r_neg, char *r_sig);
 /*········´ ´················DONE·´ ´·········································*/
