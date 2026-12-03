@@ -1363,18 +1363,18 @@ yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_al
    return x_out;
 }
 
-char*
-yconv_4quick             (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_neg)
-{
-   char        rc          =    0;
-   char        t           [LEN_HUND]  = "";
-   static char x_print     [LEN_HUND]  = "";
-   if      (a_clr != ' ' && a_double == 0.0)  sprintf (t, "%c", a_clr);
-   else if (a_neg != ' ' && a_double <  0.0)  sprintf (t, "%c", a_neg);
-   else    rc = yconv_4main (0, a_double, a_wid, a_fmt, a_cnt, a_uom, t);
-   rc = ystrlpad   (t, x_print, a_fil, a_ali, a_wid);
-   return x_print;
-}
+/*> char*                                                                                                                                        <* 
+ *> yconv_4quick             (double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_neg)   <* 
+ *> {                                                                                                                                            <* 
+ *>    char        rc          =    0;                                                                                                           <* 
+ *>    char        t           [LEN_HUND]  = "";                                                                                                 <* 
+ *>    static char x_print     [LEN_HUND]  = "";                                                                                                 <* 
+ *>    if      (a_clr != ' ' && a_double == 0.0)  sprintf (t, "%c", a_clr);                                                                      <* 
+ *>    else if (a_neg != ' ' && a_double <  0.0)  sprintf (t, "%c", a_neg);                                                                      <* 
+ *>    else    rc = yconv_4main (0, a_double, a_wid, a_fmt, a_cnt, a_uom, t);                                                                    <* 
+ *>    rc = ystrlpad   (t, x_print, a_fil, a_ali, a_wid);                                                                                        <* 
+ *>    return x_print;                                                                                                                           <* 
+ *> }                                                                                                                                            <*/
 
 
 

@@ -313,9 +313,9 @@ char*
 yconv_padn_quick        (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil)
 {
    static char x_print     [LEN_HUND]  = "";
-   if      (a_src [0] == '\0')  ystrlpad ("´"     , a_wid, a_ali, a_fil, x_print);
-   else if (a_src != NULL)      ystrlpad (a_src   , a_wid, a_ali, a_fil, x_print);
-   else                         ystrlpad ("(null)", a_wid, a_ali, a_fil, x_print);
+   if      (a_src [0] == '\0')  yconv_pad ("´"     , a_wid, a_ali, a_fil, x_print);
+   else if (a_src != NULL)      yconv_pad (a_src   , a_wid, a_ali, a_fil, x_print);
+   else                         yconv_pad ("(null)", a_wid, a_ali, a_fil, x_print);
    return x_print;
 }
 
