@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0w"
-#define     P_VERTXT    "added/unit-tested three data reporting alignments ‡  † (very useful)"
+#define     P_VERNUM    "1.0x"
+#define     P_VERTXT    "quick fix to ‡  † align/fills when convent close to full width"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"

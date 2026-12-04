@@ -199,9 +199,9 @@ yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fi
    if (x_len + 2 > a_wid) {
       DEBUG_YCONV   yLOG_note    ("x_len close to a_wid, check align codes");
       switch (a_ali) {
-      case '[' : case '{' : case '(' : case 'á' :    a_ali = '<';  break;
-      case ']' : case '}' : case ')' : case 'Ü' :    a_ali = '>';  break;
-      case '^' : case 'Å' :                          a_ali = '|';  break;
+      case '[' : case '{' : case '(' :    a_ali = '<';  break;
+      case ']' : case '}' : case ')' :    a_ali = '>';  break;
+      case '^' :                          a_ali = '|';  break;
       }
    }
    DEBUG_YCONV   yLOG_char    ("a_ali"     , a_ali);
