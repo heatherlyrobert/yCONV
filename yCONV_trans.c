@@ -272,3 +272,4 @@ yconv_time4mongo               (char a_mongo [LEN_TERSE], long *r_epoch)
 
 
 
+static void      o___END_OF_CODE_____________o (void) {;}

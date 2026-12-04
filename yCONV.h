@@ -115,7 +115,7 @@ int         yconv_hint              (int a_val, char a_spec [LEN_SHORT], int *r_
 
 
 
-/*===[[ yCONV_2num.c ]]=============(13)======================================*/
+/*===[[ yCONV_2num.c ]]=============(14)======================================*/
 /*········´ ´··············2bases·´ ´·········································*/
 char        yconv_2base             (char a_src [LEN_HUND] , char a_charset [LEN_HUND], ullong *r_ullong);
 char        yconv_2bin              (char a_src [LEN_HUND] , ullong *r_ullong, double *r_double);
@@ -172,7 +172,7 @@ char        yconv_base2base         (char a_src  [LEN_HUND], char a_ofmt, char r
 
 
 
-/*===[[ yCONV_format.c ]]===========(·1)======================================*/
+/*===[[ yCONV_format.c ]]===========(·5)======================================*/
 /*········´ ´················sigs·´ ´·········································*/
 char        yconv_sigs              (char a_charset [LEN_HUND], char a_cover [LEN_LABEL], char a_wid, char a_sigs, char a_mask, char b_out [LEN_HUND]);
 /*········´ ´··········string·pad·´ ´·········································*/

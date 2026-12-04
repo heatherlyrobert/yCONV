@@ -1382,3 +1382,4 @@ yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_al
 
 
 
+static void      o___END_OF_CODE_____________o (void) {;}

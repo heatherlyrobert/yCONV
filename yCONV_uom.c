@@ -218,3 +218,4 @@ yconv_shift             (char a_hrs, int a_min, char *r_nshift, char *r_cshift, 
 
 
 
+static void      o___END_OF_CODE_____________o (void) {;}

@@ -210,7 +210,7 @@ yconv_align_valid     (char a_ali)
     */
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
-   char       *x_valid     = "?··<|>··[^]··(')··{}··:";
+   char       *x_valid     = "?··<|>··[^]··(')··{}··:··‡†";
    /*---(defense)------------------------*/
    --rce;  if (a_ali  ==  0 )                    return rce;
    --rce;  if (a_ali  == ' ')                    return rce;
@@ -562,5 +562,5 @@ yconv_all_valid         (char a_scope, char a_wid, char a_ali, char a_fmt, char 
 }
 
 
-
+static void      o___END_OF_CODE_____________o (void) {;}
 /*===[[ END ]]================================================================*/

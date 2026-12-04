@@ -1528,3 +1528,4 @@ char yconv_2num   (char a_src [LEN_HUND] , double *r_double) { return yconv_2mai
 
 
 
+static void      o___END_OF_CODE_____________o (void) {;}

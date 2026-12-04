@@ -438,3 +438,4 @@ yconv_hint               (int a_val, char a_spec [LEN_SHORT], int *r_max, char r
 
 
 
+static void      o___END_OF_CODE_____________o (void) {;}

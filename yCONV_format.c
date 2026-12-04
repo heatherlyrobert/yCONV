@@ -199,9 +199,9 @@ yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fi
    if (x_len + 2 > a_wid) {
       DEBUG_YCONV   yLOG_note    ("x_len close to a_wid, check align codes");
       switch (a_ali) {
-      case '[' : case '{' : case '(' :    a_ali = '<';  break;
-      case ']' : case '}' : case ')' :    a_ali = '>';  break;
-      case '^' :                          a_ali = '|';  break;
+      case '[' : case '{' : case '(' : case 'á' :    a_ali = '<';  break;
+      case ']' : case '}' : case ')' : case 'Ü' :    a_ali = '>';  break;
+      case '^' : case 'Å' :                          a_ali = '|';  break;
       }
    }
    DEBUG_YCONV   yLOG_char    ("a_ali"     , a_ali);
@@ -228,20 +228,23 @@ yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fi
    case ':' :
       sprintf (x_temp, " %s :"    , a_src);
       break;
+   case 'á' : case 'Å' : case 'Ü' :
+      strcpy  (x_temp, a_src);
+      break;
    }
    DEBUG_YCONV   yLOG_info    ("x_temp"    , x_temp);
    x_len = strlen (x_temp);
    DEBUG_YCONV   yLOG_value   ("x_len"     , x_len);
    /*---(figure fill spaces)-------------*/
    switch (a_ali) {
-   case '<' : case '[' : case '{' : case '(' :
+   case '<' : case '[' : case '{' : case '(' : case 'á' :
       if (a_ali == '[')  ++x_len;
       x_nsuf = a_wid - x_len;
       x_osuf = x_back + x_len;
       if (a_ali == '[')  --x_nsuf;
       /*> if (a_ali == '{')  { x_npre  = 2; x_nsuf -= 2;  x_opre = x_fore + 1; x_osuf += 2; }   <*/
       break;
-   case '|' : case '^' : case '\'' :
+   case '|' : case '^' : case 'Å' : case '\'' :
       if (a_ali == '^')  x_len += 2;
       x_nsuf = (a_wid - x_len) / 2;
       x_npre = a_wid - x_len - x_nsuf;
@@ -249,7 +252,7 @@ yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fi
       x_opre = x_fore;
       if (a_ali == '^')  { ++x_osuf; ++x_opre; }
       break;
-   case '>' : case ']' : case '}' : case ')' : case ':' :
+   case '>' : case ']' : case '}' : case ')' : case 'Ü' : case ':' :
       if (a_ali == ']')  ++x_len;
       x_npre = a_wid - x_len;
       x_opre = x_fore;
@@ -260,15 +263,15 @@ yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fi
    DEBUG_YCONV   yLOG_complex ("sizing"    , "%c  %4d %4d %4d", a_ali, x_npre, x_len, x_nsuf);
    /*---(create)-------------------------*/
    switch (a_ali) {
-   case '<' : case '(' :  case '{' :
+   case '<' : case '(' :  case '{' :  case 'á' :
       DEBUG_YCONV   yLOG_note    ("create a lefty");
       sprintf (x_final, "%s%.*s"      , x_temp, x_nsuf, x_osuf);
       break;
-   case '|' : case '\'' :
+   case '|' : case '\'' : case 'Å' :
       DEBUG_YCONV   yLOG_note    ("create a centery");
       sprintf (x_final, "%.*s%s%.*s"  , x_npre, x_fore, x_temp, x_nsuf, x_osuf);
       break;
-   case '>' : case ')' : case '}' : case ':' :
+   case '>' : case ')' : case '}' : case 'Ü' : case ':' :
       DEBUG_YCONV   yLOG_note    ("create a righty");
       sprintf (x_final, "%.*s%s"      , x_npre, x_fore, x_temp);
       break;
@@ -453,5 +456,4 @@ yconv_sigs              (char a_charset [LEN_HUND], char a_cover [LEN_LABEL], ch
 
 
 
-
-
+static void      o___END_OF_CODE_____________o (void) {;}
