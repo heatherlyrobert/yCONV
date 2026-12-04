@@ -157,7 +157,7 @@ char        yconv_4sci              (ullong a_ullong, double a_double, char a_wi
 /*········´ ´·············4driver·´ ´·········································*/
 char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
 char        yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
-char*       yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
+char*       yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -173,8 +173,14 @@ char        yconv_base2base         (char a_src  [LEN_HUND], char a_ofmt, char r
 
 
 /*===[[ yCONV_format.c ]]===========(·1)======================================*/
+/*········´ ´················sigs·´ ´·········································*/
 char        yconv_sigs              (char a_charset [LEN_HUND], char a_cover [LEN_LABEL], char a_wid, char a_sigs, char a_mask, char b_out [LEN_HUND]);
-char        yconv_pad               (char a_src [LEN_ANY], char a_wide, char a_ali, char a_fil, char r_out [LEN_ANY]);
+/*········´ ´··········string·pad·´ ´·········································*/
+char        yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY]);
+char*       yconv_pad_direct        (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil);
+/*········´ ´··········number·pad·´ ´·········································*/
+char        yconv_padn              (int a_src, char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY]);
+char*       yconv_padn_direct       (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil);
 /*········´ ´················DONE·´ ´·········································*/
 
 

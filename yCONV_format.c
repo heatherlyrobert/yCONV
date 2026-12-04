@@ -301,22 +301,26 @@ yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fi
    return 0;
 }
 
+char*
+yconv_pad_direct        (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil)
+{
+   static char x_out       [LEN_ANY]   = "";
+   yconv_pad (a_src, a_wid, a_ali, a_fil, x_out);
+   return x_out;
+}
+
 char
 yconv_padn              (int a_src, char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY])
 {
-   char        t           [LEN_LABEL] = "";
-   sprintf (t, "%d", a_src);
-   return yconv_pad (t, a_wid, a_ali, a_fil, r_out);
+   return yconv_4fullsome (NULL, a_src, a_wid, a_ali, 'I', '0', '?', a_fil, 'z', '0', r_out);
 }
 
 char*
-yconv_padn_quick        (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil)
+yconv_padn_direct       (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil)
 {
-   static char x_print     [LEN_HUND]  = "";
-   if      (a_src [0] == '\0')  yconv_pad ("´"     , a_wid, a_ali, a_fil, x_print);
-   else if (a_src != NULL)      yconv_pad (a_src   , a_wid, a_ali, a_fil, x_print);
-   else                         yconv_pad ("(null)", a_wid, a_ali, a_fil, x_print);
-   return x_print;
+   static char x_out       [LEN_ANY]   = "";
+   yconv_padn (a_src, a_wid, a_ali, a_fil, x_out);
+   return x_out;
 }
 
 char

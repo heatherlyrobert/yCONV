@@ -1326,6 +1326,7 @@ yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_al
       rc = yconv_sigs_valid (a_sig, &x_sig);
       DEBUG_YCONV   yLOG_value   ("sigs"      , rc);
       if (rc < 0) {
+         if (r_out   != NULL)  ystrlcpy (r_out, x_out, LEN_HUND);
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
@@ -1333,6 +1334,7 @@ yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_al
       yconv_sigs  (YSTR_NUMBER,  ",':á" , a_wid, x_sig, '€', x_out);
       DEBUG_YCONV   yLOG_value   ("4sigs"     , rc);
       if (rc < 0) {
+         if (r_out   != NULL)  ystrlcpy (r_out, x_out, LEN_HUND);
          DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
@@ -1342,6 +1344,7 @@ yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_al
    rc = yconv_pad   (x_out, a_wid, a_ali, a_fil, x_final);
    DEBUG_YCONV   yLOG_value   ("pad"       , rc);
    --rce;  if (rc < 0) {
+      if (r_out   != NULL)  ystrlcpy (r_out, x_final, LEN_HUND);
       DEBUG_YCONV   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -1354,12 +1357,12 @@ yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_al
 }
 
 char*
-yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND])
+yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig)
 {
    char        rc          =    0;
    static char x_out       [LEN_HUND]  = "";
-   rc = yconv_4fullsome (a_ullong, a_double, a_wid, a_ali, a_fmt, a_cnt, a_uom, a_fil, a_clr, a_sig, r_out);
-   if (rc < 0)  return rc;
+   rc = yconv_4fullsome (a_ullong, a_double, a_wid, a_ali, a_fmt, a_cnt, a_uom, a_fil, a_clr, a_sig, x_out);
+   if (rc < 0)  return "failed";
    return x_out;
 }
 

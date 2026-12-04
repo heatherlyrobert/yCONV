@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, production"
 #define     P_VERMINOR  "1.0-, moving from ySTR"
-#define     P_VERNUM    "1.0u"
-#define     P_VERTXT    "removed buried links to ystrlpad"
+#define     P_VERNUM    "1.0v"
+#define     P_VERTXT    "4direct, pad_direct, padn, padn_direct all unit-tested"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -335,7 +335,7 @@ char        yconv_4sci              (ullong a_ullong, double a_double, char a_wi
 /*········´ ´·············4driver·´ ´·········································*/
 char        yconv_4main             (ullong a_ullong, double a_double, char a_wid, char a_fmt, char a_cnt, char a_uom, char r_out [LEN_HUND]);
 char        yconv_4fullsome         (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
-char*       yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig, char r_out [LEN_HUND]);
+char*       yconv_4direct           (ullong a_ullong, double a_double, char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_clr, char a_sig);
 /*········´ ´···············4full·´ ´·········································*/
 char        yconv__4validate        (char a_wid, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_sig, char r_out [LEN_HUND], char *r_cnt, char *r_zer, char *r_neg, char *r_sig);
 /*········´ ´················DONE·´ ´·········································*/
@@ -354,7 +354,12 @@ char        yconv_base2base         (char a_src  [LEN_HUND], char a_ofmt, char r
 
 /*===[[ yCONV_format.c ]]===========(·1)======================================*/
 char        yconv_sigs              (char a_charset [LEN_HUND], char a_cover [LEN_LABEL], char a_wid, char a_sigs, char a_mask, char b_out [LEN_HUND]);
-char        yconv_pad               (char a_src [LEN_ANY], char a_wide, char a_ali, char a_fil, char r_out [LEN_ANY]);
+/*········´ ´··········string·pad·´ ´·········································*/
+char        yconv_pad               (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY]);
+char*       yconv_pad_direct        (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil);
+/*········´ ´··········number·pad·´ ´·········································*/
+char        yconv_padn              (int a_src, char a_wid, char a_ali, char a_fil, char r_out [LEN_ANY]);
+char*       yconv_padn_direct       (char a_src [LEN_ANY], char a_wid, char a_ali, char a_fil);
 /*········´ ´················DONE·´ ´·········································*/
 
 
